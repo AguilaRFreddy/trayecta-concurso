@@ -1,7 +1,7 @@
 # Trayecta · Guion de exposición del Concurso (10 minutos)
 
 > **Proyecto:** Aplicación web de perfilamiento multidimensional del estudiante y motor de recomendación de rutas de aprendizaje integrado a Moodle  
-> **Equipo:** Meneses Díaz M. S. · Aguilar Garnica A. · Alejos Soria S.  
+> **Equipo:** Meneses Díaz M. S. · Aguilar Garnica A.  
 > **Asesor:** DCE. Claudio Ernesto Florián Arenas  
 > **Fuente:** `Protocolo_Bonito.docx` y `Trayecta_Concurso_12_diapositivas.pptx`  
 > **Navegación en vivo:** Clic derecho avanza (`→`) · Clic izquierdo retrocede (`←`) · Teclas `←` `→` · `G` índice · `F` pantalla completa.
@@ -35,7 +35,7 @@ Versión interactiva con cronómetro por lámina, tarjetas, preguntas del jurado
 
 **Qué decir:**
 
-> Buenos días. Imaginen un grupo de hasta treinta estudiantes en el mismo curso de Moodle. Todos tienen la misma meta académica, pero llegan con conocimientos previos, preferencias de formato y tiempos disponibles distintos. Hoy todos recorren exactamente el mismo camino. Somos Mariana Meneses, Alfredo Aguilar y Salvador Alejos, del Instituto Tecnológico de Morelia, con la asesoría del doctor Claudio Florián, y presentamos **Trayecta**: un plugin nativo para Moodle que integra perfilamiento multidimensional, recomendación híbrida de rutas y analítica educativa.
+> Buenos días. Imaginen un grupo de hasta treinta estudiantes en el mismo curso de Moodle. Todos tienen la misma meta académica, pero llegan con conocimientos previos, preferencias de formato y tiempos disponibles distintos. Hoy todos recorren exactamente el mismo camino. Somos Mariana Meneses y Alfredo Aguilar, del Instituto Tecnológico de Morelia, con la asesoría del doctor Claudio Florián, y presentamos **Trayecta**: un plugin nativo para Moodle que integra perfilamiento multidimensional, recomendación híbrida de rutas y analítica educativa.
 
 **Ideas clave:**
 - Tensión: misma meta, estudiantes distintos, un solo camino rígido

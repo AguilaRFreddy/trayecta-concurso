@@ -20,7 +20,7 @@
   const SPEAKER_NOTES = [
     {
       tiempo: '00:00 – 00:40 · 40 s',
-      decir: 'Buenos días. Imaginen un grupo de hasta treinta estudiantes en el mismo curso de Moodle. Todos tienen la misma meta académica, pero llegan con conocimientos previos, preferencias de formato y tiempos disponibles distintos. Hoy todos recorren exactamente el mismo camino. Somos Mariana Meneses, Alfredo Aguilar y Salvador Alejos, del Instituto Tecnológico de Morelia, con la asesoría del doctor Claudio Florián, y presentamos Trayecta: un plugin nativo para Moodle que integra perfilamiento multidimensional, recomendación híbrida de rutas y analítica educativa.',
+      decir: 'Buenos días. Imaginen un grupo de hasta treinta estudiantes en el mismo curso de Moodle. Todos tienen la misma meta académica, pero llegan con conocimientos previos, preferencias de formato y tiempos disponibles distintos. Hoy todos recorren exactamente el mismo camino. Somos Mariana Meneses y Alfredo Aguilar, del Instituto Tecnológico de Morelia, con la asesoría del doctor Claudio Florián, y presentamos Trayecta: un plugin nativo para Moodle que integra perfilamiento multidimensional, recomendación híbrida de rutas y analítica educativa.',
       claves: ['Misma meta, caminos distintos', 'Equipo ITM + Asesor DCE. Claudio Florián', 'Perfilamiento + Recomendación + Analítica en Moodle'],
       transicion: 'Empecemos por entender por qué ocurre este problema en el aula.'
     },
@@ -791,9 +791,45 @@
 
   window.addEventListener('beforeprint', prepareForPrint);
 
+  let pitchInterval = null;
+  let pitchElapsedSeconds = 0;
+
+  function toggleClock() {
+    const btn = document.getElementById('btn-clock');
+    if (!btn) return;
+    if (pitchInterval) {
+      clearInterval(pitchInterval);
+      pitchInterval = null;
+      pitchElapsedSeconds = 0;
+      btn.classList.remove('is-active');
+      btn.textContent = 'RELOJ 10:00 (R)';
+      return;
+    }
+    btn.classList.add('is-active');
+    const renderClock = () => {
+      const remaining = Math.max(0, 600 - pitchElapsedSeconds);
+      const m = String(Math.floor(remaining / 60)).padStart(2, '0');
+      const s = String(remaining % 60).padStart(2, '0');
+      btn.textContent = `TIEMPO: ${m}:${s} (R)`;
+    };
+    renderClock();
+    pitchInterval = setInterval(() => {
+      pitchElapsedSeconds += 1;
+      renderClock();
+      if (pitchElapsedSeconds >= 600) {
+        clearInterval(pitchInterval);
+        pitchInterval = null;
+        btn.textContent = '¡10:00 CUMPLIDOS!';
+      }
+    }, 1000);
+  }
+
   document.getElementById('btn-prev').addEventListener('click', prevSlide);
   document.getElementById('btn-next').addEventListener('click', nextSlide);
-  document.getElementById('btn-overview').addEventListener('click', toggleOverview);
+  const btnClock = document.getElementById('btn-clock');
+  if (btnClock) btnClock.addEventListener('click', toggleClock);
+  const btnOverview = document.getElementById('btn-overview');
+  if (btnOverview) btnOverview.addEventListener('click', toggleOverview);
   if (notesBtn) notesBtn.addEventListener('click', toggleNotes);
   document.getElementById('btn-close-overview').addEventListener('click', closeOverview);
   document.getElementById('btn-full').addEventListener('click', toggleFullscreen);
@@ -827,6 +863,9 @@
     } else if (e.key.toLowerCase() === 'n') {
       e.preventDefault();
       toggleNotes();
+    } else if (e.key.toLowerCase() === 'r') {
+      e.preventDefault();
+      toggleClock();
     } else if (e.key.toLowerCase() === 'f') {
       e.preventDefault();
       toggleFullscreen();
