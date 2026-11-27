@@ -596,10 +596,10 @@
     }
 
     const tl = gsap.timeline({
-      defaults: { ease: 'power3.out' },
-      onComplete: () => startAmbient(slideIndex, slideEl)
+      defaults: { ease: 'power3.out' }
     });
     activeTl = tl;
+    tl.call(() => startAmbient(slideIndex, slideEl), null, 0.85);
 
     if (accentBar) {
       tl.fromTo(
