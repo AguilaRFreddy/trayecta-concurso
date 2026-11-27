@@ -14,6 +14,83 @@
   const progressBar = document.getElementById('progress-bar');
   const overviewModal = document.getElementById('overview-modal');
   const overviewGrid = document.getElementById('overview-grid');
+  const notesPanel = document.getElementById('speaker-notes');
+  const notesBtn = document.getElementById('btn-notes');
+
+  const SPEAKER_NOTES = [
+    {
+      tiempo: '00:00 – 00:40 · 40 s',
+      decir: 'Buenos días. Imaginen un grupo de hasta treinta estudiantes en el mismo curso de Moodle. Todos tienen la misma meta académica, pero llegan con conocimientos previos, preferencias de formato y tiempos disponibles distintos. Hoy todos recorren exactamente el mismo camino. Somos Mariana Meneses, Alfredo Aguilar y Salvador Alejos, del Instituto Tecnológico de Morelia, con la asesoría del doctor Claudio Florián, y presentamos Trayecta: un plugin nativo para Moodle que integra perfilamiento multidimensional, recomendación híbrida de rutas y analítica educativa.',
+      claves: ['Misma meta, caminos distintos', 'Equipo ITM + Asesor DCE. Claudio Florián', 'Perfilamiento + Recomendación + Analítica en Moodle'],
+      transicion: 'Empecemos por entender por qué ocurre este problema en el aula.'
+    },
+    {
+      tiempo: '00:40 – 01:35 · 55 s',
+      decir: 'En educación superior, los estudiantes que comparten un curso difieren en tres dimensiones clave: sus conocimientos de partida, los formatos en que comprenden mejor —video, lectura o práctica— y las horas semanales que pueden dedicar al estudio. Sin embargo, cuando Moodle presenta los recursos en una secuencia única para todos, esa diversidad se ignora y la información de interacción se desaprovecha (Graf et al., 2009). Además, los datos del LMS suelen quedarse en reportes descriptivos sin convertirse en decisiones oportunas (Siemens & Baker, 2012). Una revisión de 78 estudios entre 2019 y 2024 confirmó que la gran mayoría de las rutas personalizadas sigue en fase conceptual o experimental (Bayly-Castaneda et al., 2024).',
+      claves: ['Conocimientos, formato y tiempo', 'Secuencia común desaprovecha interacción', '78 estudios: fase conceptual/experimental'],
+      transicion: 'Frente a este escenario, ¿qué propone Trayecta?'
+    },
+    {
+      tiempo: '01:35 – 02:20 · 45 s',
+      decir: 'Trayecta propone cerrar esa brecha integrando tres capacidades dentro del mismo flujo de Moodle. Primero, Perfila: construye una representación multidimensional del estudiante, sin etiquetarlo ni encasillarlo. Segundo, Recomienda: selecciona y ordena los recursos más pertinentes del curso dentro de la propia plataforma. Y tercero, Analiza: transforma los registros de actividad y las calificaciones en indicadores claros de progreso y riesgo. Todo esto con una premisa central: el estudiante recibe orientación personalizada, mientras el docente conserva en todo momento el control pedagógico del curso.',
+      claves: ['01 Perfila (multidimensional)', '02 Recomienda (dentro de Moodle)', '03 Analiza (indicadores útiles)', 'Docente conserva el control'],
+      transicion: 'Ahora bien, ¿bastaría con aplicar un test de estilos de aprendizaje?'
+    },
+    {
+      tiempo: '02:20 – 03:15 · 55 s',
+      decir: 'No. Pashler y colaboradores (2008) demostraron que adaptar la enseñanza únicamente al estilo de aprendizaje declarado no ofrece evidencia suficiente de mejora. Por eso, en Trayecta el estilo es solo una dimensión más dentro de cuatro herramientas complementarias: H1, el Index of Learning Styles de Felder-Silverman de 44 ítems (Felder & Spurlin, 2005; Litzinger et al., 2007); H2, Trayectoria, que registra el formato preferido y las horas disponibles por semana; H3, un módulo psicométrico obligatorio definido por el docente o asesor; y H4, un diagnóstico de conocimientos previos. H1 a H3 se aplican al iniciar el curso, mientras que H4 se repite al comenzar cada unidad.',
+      claves: ['Pashler (2008): estilo aislado no basta', 'H1 ILS (44) · H2 Trayectoria · H3 Psicométrico · H4 Diagnóstico', 'H1–H3 inicio · H4 cada unidad'],
+      transicion: 'Veamos cómo se traduce este perfil en la experiencia real de dos estudiantes.'
+    },
+    {
+      tiempo: '03:15 – 04:05 · 50 s',
+      decir: 'En este ejemplo ilustrativo de la unidad de modelado de requisitos, dos alumnos persiguen exactamente la misma competencia. El estudiante con Perfil A parte con dominio inicial, aprende mejor con video y dispone de dos horas por semana; Trayecta le prioriza un video introductorio, un ejemplo guiado y un ejercicio básico. En cambio, el estudiante con Perfil B tiene dominio alto, prefiere lectura técnica y cuenta con cuatro horas semanales; su ruta prioriza la lectura técnica, un caso aplicado y un ejercicio avanzado. Cambian el formato y el punto de partida, pero ambos convergen en los mismos objetivos y presentan exactamente la misma evaluación oficial.',
+      claves: ['Ejemplo ilustrativo (no datos reales)', 'Perfil A: inicial · video · 2 h/sem', 'Perfil B: alto · texto · 4 h/sem', 'Mismos objetivos y misma evaluación'],
+      transicion: '¿Cómo logra el motor hacer estas recomendaciones desde el primer día sin historial previo?'
+    },
+    {
+      tiempo: '04:05 – 04:55 · 50 s',
+      decir: 'Todo recomendador enfrenta el problema del arranque en frío cuando el curso comienza y aún no hay clics registrados (Schein et al., 2002). Por eso diseñamos un motor híbrido en dos etapas (Burke, 2002). En la etapa 01, al inicio, las recomendaciones parten de reglas pedagógicas que cruzan el perfil del alumno con los metadatos IEEE LOM de cada recurso —nivel, formato, unidad y duración— (Wiley, 2002), cuidando la carga cognitiva (Sweller, 1988) y ofreciendo múltiples representaciones bajo el Diseño Universal para el Aprendizaje (CAST, 2018). En la etapa 02, con interacciones, suma filtrado colaborativo progresivo; los pesos y umbrales se calibrarán en el piloto.',
+      claves: ['Arranque en frío (Schein, 2002)', 'Motor híbrido (Burke, 2002)', '01 Reglas + IEEE LOM (Sweller, CAST)', '02 Suma colaborativo progresivo'],
+      transicion: 'Y técnicamente, ¿por qué construimos Trayecta dentro de Moodle y no como una aplicación externa?'
+    },
+    {
+      tiempo: '04:55 – 05:50 · 55 s',
+      decir: 'Realizamos un estudio de viabilidad técnica sobre la instancia institucional de Moodle 5.1 y comprobamos que su API REST externa no permite hacer tres operaciones esenciales: escribir restricciones de acceso en recursos, leer los registros detallados de actividad ni programar tareas periódicas de sincronización. Por eso, local_trayecta se desarrolla en PHP 8.3 usando la API oficial de plugins de Moodle, sin tocar su código fuente. Comparte la misma base institucional PostgreSQL 16, donde una tarea programada ETL transforma los datos hacia un modelo dimensional en estrella, al cual Power BI Desktop se conecta en modo de solo lectura.',
+      claves: ['API REST no restringe, no lee logs, no programa tareas', 'Plugin nativo PHP 8.3 en Moodle 5.1 sin tocar núcleo', 'PostgreSQL 16 compartida + ETL estrella', 'Power BI solo lectura'],
+      transicion: '¿Qué ve el docente en esa capa de analítica educativa?'
+    },
+    {
+      tiempo: '05:50 – 06:40 · 50 s',
+      decir: 'Esta es la vista conceptual del panel del curso en Power BI, alimentada por el modelo en estrella (Kimball & Ross, 2013). Organiza la analítica del aprendizaje (Siemens, 2013) en tres niveles accionables: Actividad, para saber quién está participando y cuál es su avance; Rendimiento, con evaluaciones parciales para detectar qué unidad requiere refuerzo grupal; y Riesgo, con señales tempranas de rezago para identificar quién necesita acompañamiento (Schwendimann et al., 2017). El propósito es claro: este tablero no sustituye al docente, sino que le da evidencia oportuna para decidir cuándo intervenir.',
+      claves: ['Vista conceptual (indicadores previstos)', 'Actividad · Rendimiento · Riesgo', 'Siemens (2013) · Kimball & Ross (2013)', 'Apoya al docente, no lo sustituye'],
+      transicion: 'Como proyecto de investigación tecnológica, ¿cómo vamos a comprobar si realmente funciona?'
+    },
+    {
+      tiempo: '06:40 – 07:35 · 55 s',
+      decir: 'No asumimos mejoras por adelantado: las someteremos a evaluación en la materia de Fundamentos de Ingeniería de Software, de ISC, en el semestre agosto-diciembre de 2027. Antes del despliegue realizaremos pruebas unitarias y de integración con PHPUnit y una prueba piloto con diez voluntarios para confirmar una confiabilidad mínima de alfa de Cronbach de 0.70. Después, en el grupo de 25 a 30 estudiantes, aplicaremos un diseño cuasiexperimental con pre-test inicial: alrededor de quince alumnos en el grupo experimental con Trayecta y quince en el de control con Moodle estándar, ambos con las mismas evaluaciones oficiales. Al grupo experimental le mediremos usabilidad (SUS ≥ 68), aceptación (TAM ≥ 4/5) y tamaño del efecto.',
+      claves: ['FIS · ISC · ago–dic 2027 · 25–30 alumnos', 'PHPUnit + piloto 10 voluntarios (α ≥ 0.70)', 'Cuasiexperimental: ≈15 vs ≈15 + pre-test', 'Metas: SUS ≥ 68 · TAM ≥ 4/5'],
+      transicion: '¿Qué distingue entonces a Trayecta de otras herramientas educativas?'
+    },
+    {
+      tiempo: '07:35 – 08:25 · 50 s',
+      decir: 'La innovación de Trayecta no está en inventar otro cuestionario ni otro tablero aislado, sino en cerrar el ciclo completo dentro de la institución: 01, Personalización, combinando cuatro herramientas y diagnóstico continuo por unidad; 02, Adaptación real, aplicando rutas y restricciones nativas dentro de Moodle que evolucionan con la interacción; y 03, Evidencia, integrando analítica educativa y comparación controlada frente a Moodle estándar (Bayly-Castaneda et al., 2024; Jivet et al., 2018; Kimball & Ross, 2013). Todo esto operando sobre la infraestructura que el ITM ya tiene: cero servidores de aplicación adicionales previstos.',
+      claves: ['01 Personalización + 02 Adaptación real + 03 Evidencia', '0 servidores de aplicación adicionales', 'Replicable en cualquier Moodle 5.1'],
+      transicion: 'Para que esta innovación sea factible y responsable, también fijamos límites claros.'
+    },
+    {
+      tiempo: '08:25 – 09:15 · 50 s',
+      decir: 'Un proyecto viable en el aula debe respetar tres pilares. Primero, Privacidad: operamos bajo la Ley General de Protección de Datos Personales en Posesión de Sujetos Obligados (DOF, 2025), con consentimiento informado obligatorio, anonimización para análisis, roles nativos de Moodle y conexión de solo lectura en Power BI (Slade & Prinsloo, 2013). Segundo, Docencia: el profesor mantiene el control pedagógico aportando el catálogo multiformato existente, el módulo H3 y el banco de reactivos H4. Y tercero, Validación: seguimos una ruta incremental guiada por Design Science Research (Hevner et al., 2004): prototipo, pruebas, piloto y evaluación en aula.',
+      claves: ['Privacidad: LGPDPPSO (DOF, 2025) + anonimización', 'Docencia: catálogo existente, H3 y H4', 'Validación DSR (Hevner, 2004): prototipo → piloto → aula'],
+      transicion: 'Con estos elementos, cerramos nuestra propuesta.'
+    },
+    {
+      tiempo: '09:15 – 10:00 · 45 s',
+      decir: 'El futuro del aprendizaje no es una sola ruta rígida para todos. Es una meta común con caminos que se adaptan a cada estudiante sin perder el rigor académico ni el criterio del docente. Eso es Trayecta: perfilar de forma multidimensional, recomendar dentro de Moodle y analizar con evidencia para intervenir a tiempo. Nuestro próximo paso es completar el prototipo evaluado hacia la implementación en el Instituto Tecnológico de Morelia en agosto-diciembre de 2027. Muchas gracias por su atención; quedamos a su disposición para sus preguntas.',
+      claves: ['Cierre circular: misma meta, caminos que se adaptan', 'Perfilar. Recomendar. Analizar.', 'Próximo paso: prototipo evaluado · ago–dic 2027'],
+      transicion: 'Fin de la exposición — abrir ronda de preguntas.'
+    }
+  ];
 
   let current = 0;
   let activeTl = null;
@@ -517,6 +594,25 @@
   /* ----------------------------------------------------------------------
      Navegación y UI
      ---------------------------------------------------------------------- */
+  function renderNotes() {
+    if (!notesPanel) return;
+    const item = SPEAKER_NOTES[current];
+    if (!item) return;
+    const num = String(current + 1).padStart(2, '0');
+    const tot = String(totalSlides).padStart(2, '0');
+    document.getElementById('sn-meta').innerHTML = `LÁMINA ${num} / ${tot} <span>${item.tiempo}</span>`;
+    document.getElementById('sn-say').textContent = item.decir;
+    document.getElementById('sn-keys').innerHTML = item.claves.map((k) => `<span class="sn-key">${k}</span>`).join('');
+    document.getElementById('sn-next').innerHTML = `<b>Transición →</b> ${item.transicion}`;
+  }
+
+  function toggleNotes() {
+    if (!notesPanel) return;
+    const open = notesPanel.classList.toggle('is-visible');
+    notesPanel.setAttribute('aria-hidden', String(!open));
+    if (notesBtn) notesBtn.classList.toggle('is-active', open);
+  }
+
   function updateHUD() {
     const num = String(current + 1).padStart(2, '0');
     const tot = String(totalSlides).padStart(2, '0');
@@ -525,6 +621,7 @@
     document.querySelectorAll('.ov-card').forEach((c, idx) => {
       c.classList.toggle('is-current', idx === current);
     });
+    renderNotes();
   }
 
   function goTo(index) {
@@ -613,6 +710,7 @@
   document.getElementById('btn-prev').addEventListener('click', prevSlide);
   document.getElementById('btn-next').addEventListener('click', nextSlide);
   document.getElementById('btn-overview').addEventListener('click', toggleOverview);
+  if (notesBtn) notesBtn.addEventListener('click', toggleNotes);
   document.getElementById('btn-close-overview').addEventListener('click', closeOverview);
   document.getElementById('btn-full').addEventListener('click', toggleFullscreen);
   document.getElementById('btn-print').addEventListener('click', () => {
@@ -642,6 +740,9 @@
     } else if (e.key.toLowerCase() === 'g') {
       e.preventDefault();
       toggleOverview();
+    } else if (e.key.toLowerCase() === 'n') {
+      e.preventDefault();
+      toggleNotes();
     } else if (e.key.toLowerCase() === 'f') {
       e.preventDefault();
       toggleFullscreen();
@@ -671,13 +772,13 @@
   document.addEventListener('click', (e) => {
     if (e.button !== 0) return;
     if (overviewModal.classList.contains('is-open')) return;
-    if (e.target.closest('.hud-controls, .overview-modal, a, button')) return;
+    if (e.target.closest('#speaker-notes, .hud-controls, .overview-modal, a, button')) return;
     prevSlide();
   });
 
   document.addEventListener('contextmenu', (e) => {
     if (overviewModal.classList.contains('is-open')) return;
-    if (e.target.closest('.hud-controls, .overview-modal, a, button')) return;
+    if (e.target.closest('#speaker-notes, .hud-controls, .overview-modal, a, button')) return;
     e.preventDefault();
     nextSlide();
   });

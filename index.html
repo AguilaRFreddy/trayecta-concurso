@@ -54,13 +54,23 @@
     </div>
   </main>
 
+  <aside class="speaker-notes" id="speaker-notes" aria-hidden="true">
+    <div class="sn-head">
+      <div class="sn-meta" id="sn-meta">LÁMINA 01 / 12 <span>00:00 – 00:40 · 40 s</span></div>
+      <div class="sn-hint">Tecla N para ocultar</div>
+    </div>
+    <p class="sn-say" id="sn-say"></p>
+    <div class="sn-keys" id="sn-keys"></div>
+    <p class="sn-next" id="sn-next"></p>
+  </aside>
+
   <nav class="hud-controls" aria-label="Controles de presentación">
-    <button class="hud-btn" id="btn-prev" title="Anterior (←)">←</button>
+    <button class="hud-btn" id="btn-prev" title="Anterior (← / Clic izq)">←</button>
     <div class="hud-counter" id="hud-counter"><span>01</span> / 12</div>
-    <button class="hud-btn" id="btn-next" title="Siguiente (→)">→</button>
+    <button class="hud-btn" id="btn-next" title="Siguiente (→ / Clic der)">→</button>
     <div class="hud-sep"></div>
     <button class="hud-btn" id="btn-overview" title="Vista general (G)">Índice</button>
-    <a class="hud-btn" href="guion.html" target="_blank" title="Guion de estudio (10 min)">Guion</a>
+    <button class="hud-btn" id="btn-notes" title="Mostrar/Ocultar guion (N)">Guion (N)</button>
     <button class="hud-btn" id="btn-full" title="Pantalla completa (F)">Full</button>
     <button class="hud-btn" id="btn-print" title="Exportar PDF (P)">PDF</button>
   </nav>
