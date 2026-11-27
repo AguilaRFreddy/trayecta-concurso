@@ -125,6 +125,20 @@
     ambientNodes = [];
   }
 
+  function ensureAmbientSvg(slideEl) {
+    let svg = slideEl.querySelector('.ambient-svg');
+    if (!svg) {
+      svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 1280 720');
+      svg.setAttribute('fill', 'none');
+      svg.classList.add('ambient-svg');
+      svg.style.cssText = 'position:absolute;inset:0;width:1280px;height:720px;pointer-events:none;z-index:10;overflow:visible;';
+      slideEl.appendChild(svg);
+      ambientNodes.push(svg);
+    }
+    return svg;
+  }
+
   function addAmbientDot(svgLayer, r, fill, opacity) {
     if (!svgLayer) return null;
     const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
@@ -137,8 +151,14 @@
     return c;
   }
 
+  function addAmbientPulsePair(svgLayer, r, fill) {
+    const halo = addAmbientDot(svgLayer, r * 2.1, fill, 0);
+    const core = addAmbientDot(svgLayer, r, fill, 0);
+    return { halo, core };
+  }
+
   /* ----------------------------------------------------------------------
-     Animaciones ambientales sutiles por diapositiva (v2)
+     Animaciones ambientales sutiles por diapositiva (v2.3)
      ---------------------------------------------------------------------- */
   function startAmbient(slideIndex, slideEl) {
     stopAmbient();
@@ -146,17 +166,17 @@
     const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduceMotion) return;
 
-    const svg = slideEl.querySelector('.sh-svg-layer');
+    const svg = ensureAmbientSvg(slideEl);
 
-    // 01. PORTADA: pulso sereno en nodos + partículas recorriendo las 3 rutas
+    // 01. PORTADA: pulso sereno en nodos + 3 partículas con halo recorriendo las rutas
     if (slideIndex === 0) {
       const ellipses = slideEl.querySelectorAll('.sh-ellipse[data-role="content"]');
       if (ellipses.length) {
         ambientItems.push(
           gsap.to(ellipses, {
-            scale: 1.15,
-            duration: 2.6,
-            stagger: 0.45,
+            scale: 1.24,
+            duration: 2.2,
+            stagger: 0.4,
             repeat: -1,
             yoyo: true,
             ease: 'sine.inOut'
@@ -164,91 +184,34 @@
         );
       }
 
-      if (svg) {
-        const branches = [
-          [{ x: 870.7, y: 352.3 }, { x: 984.0, y: 211.2 }, { x: 1073.3, y: 211.2 }, { x: 1185.6, y: 352.3 }],
-          [{ x: 870.7, y: 352.3 }, { x: 984.0, y: 351.3 }, { x: 1073.3, y: 351.4 }, { x: 1185.6, y: 352.3 }],
-          [{ x: 870.7, y: 352.3 }, { x: 984.0, y: 491.5 }, { x: 1073.3, y: 491.5 }, { x: 1185.6, y: 352.3 }]
-        ];
-        branches.forEach((pts, bi) => {
-          const dot = addAmbientDot(svg, 4.5, '#F05A19', 0);
-          const tl = gsap.timeline({ repeat: -1, delay: bi * 1.1, repeatDelay: 0.9 });
-          tl.set(dot, { attr: { cx: pts[0].x, cy: pts[0].y }, opacity: 0 })
-            .to(dot, { opacity: 0.85, duration: 0.35 })
-            .to(dot, { attr: { cx: pts[1].x, cy: pts[1].y }, duration: 1.2, ease: 'sine.inOut' }, '<')
-            .to(dot, { attr: { cx: pts[2].x, cy: pts[2].y }, duration: 0.7, ease: 'none' })
-            .to(dot, { attr: { cx: pts[3].x, cy: pts[3].y, fill: '#FFFFFF' }, duration: 1.2, ease: 'sine.inOut' })
-            .to(dot, { opacity: 0, duration: 0.35 }, '-=0.35');
-          ambientItems.push(tl);
-        });
-      }
+      const branches = [
+        [{ x: 870.7, y: 352.3 }, { x: 984.0, y: 211.2 }, { x: 1073.3, y: 211.2 }, { x: 1185.6, y: 352.3 }],
+        [{ x: 870.7, y: 352.3 }, { x: 984.0, y: 351.3 }, { x: 1073.3, y: 351.4 }, { x: 1185.6, y: 352.3 }],
+        [{ x: 870.7, y: 352.3 }, { x: 984.0, y: 491.5 }, { x: 1073.3, y: 491.5 }, { x: 1185.6, y: 352.3 }]
+      ];
+      branches.forEach((pts, bi) => {
+        const { halo, core } = addAmbientPulsePair(svg, 5.5, '#F05A19');
+        const tl = gsap.timeline({ repeat: -1, delay: bi * 0.9, repeatDelay: 0.6 });
+        tl.set([halo, core], { attr: { cx: pts[0].x, cy: pts[0].y }, opacity: 0 })
+          .to(core, { opacity: 0.95, duration: 0.3 })
+          .to(halo, { opacity: 0.28, duration: 0.3 }, '<')
+          .to([halo, core], { attr: { cx: pts[1].x, cy: pts[1].y }, duration: 1.15, ease: 'sine.inOut' }, '<')
+          .to([halo, core], { attr: { cx: pts[2].x, cy: pts[2].y }, duration: 0.65, ease: 'none' })
+          .to([halo, core], { attr: { cx: pts[3].x, cy: pts[3].y }, duration: 1.15, ease: 'sine.inOut' })
+          .to([halo, core], { opacity: 0, duration: 0.35 }, '-=0.35');
+        ambientItems.push(tl);
+      });
       return;
     }
 
-    // 02. EL PROBLEMA: puntos naranjas respiran + flujo hacia "78 estudios"
+    // 02. EL PROBLEMA: puntos naranjas + flujo convergente hacia "1 secuencia" y "78 estudios"
     if (slideIndex === 1) {
       const dots = slideEl.querySelectorAll('.sh-ellipse[data-role="content"]');
       if (dots.length) {
         ambientItems.push(
           gsap.to(dots, {
-            scale: 1.22,
-            duration: 2.2,
-            stagger: 0.55,
-            repeat: -1,
-            yoyo: true,
-            ease: 'sine.inOut'
-          })
-        );
-      }
-      if (svg) {
-        const flowDot = addAmbientDot(svg, 4, '#F05A19', 0);
-        const tl = gsap.timeline({ repeat: -1, repeatDelay: 1.2 });
-        tl.set(flowDot, { attr: { cx: 754, cy: 379.2 }, opacity: 0 })
-          .to(flowDot, { opacity: 0.85, duration: 0.25 })
-          .to(flowDot, { attr: { cx: 806, cy: 379.2 }, duration: 1.2, ease: 'power1.inOut' }, '<')
-          .to(flowDot, { opacity: 0, duration: 0.25 }, '-=0.2');
-        ambientItems.push(tl);
-      }
-      const card78 = Array.from(slideEl.querySelectorAll('.sh-rect[data-role="content"]')).find(
-        (el) => el.style.background && el.style.background.toUpperCase().includes('FFF0E7')
-      );
-      if (card78) {
-        ambientItems.push(
-          gsap.to(card78, {
-            boxShadow: '0 8px 26px rgba(240, 90, 25, 0.14)',
-            duration: 2.8,
-            repeat: -1,
-            yoyo: true,
-            ease: 'sine.inOut'
-          })
-        );
-      }
-      return;
-    }
-
-    // 03. LA SOLUCIÓN: oleada sutil en 01 PERFILA → 02 RECOMIENDA → 03 ANALIZA
-    if (slideIndex === 2) {
-      const cards = Array.from(slideEl.querySelectorAll('.sh-rect[data-role="content"]')).filter(
-        (el) => parseFloat(el.style.width) > 300 && parseFloat(el.style.height) > 200
-      );
-      if (cards.length) {
-        ambientItems.push(
-          gsap.to(cards, {
-            y: -3,
-            boxShadow: '0 8px 24px rgba(28, 38, 51, 0.08)',
-            duration: 2.6,
-            stagger: { each: 0.9, repeat: -1, yoyo: true },
-            ease: 'sine.inOut'
-          })
-        );
-      }
-      const arrows = slideEl.querySelectorAll('svg .anim-line[data-role="content"]');
-      if (arrows.length) {
-        ambientItems.push(
-          gsap.to(arrows, {
-            x: 3,
-            opacity: 0.75,
-            duration: 1.8,
+            scale: 1.32,
+            duration: 2.0,
             stagger: 0.5,
             repeat: -1,
             yoyo: true,
@@ -256,10 +219,77 @@
           })
         );
       }
+
+      const inLines = [
+        { x1: 451.2, y1: 287.0, x2: 552.0, y2: 380.1 },
+        { x1: 451.2, y1: 381.1, x2: 552.0, y2: 380.1 },
+        { x1: 451.2, y1: 475.2, x2: 552.0, y2: 380.2 }
+      ];
+      inLines.forEach((ln, li) => {
+        const d = addAmbientDot(svg, 4, '#AAB4BE', 0);
+        const tl = gsap.timeline({ repeat: -1, delay: li * 0.6, repeatDelay: 1.2 });
+        tl.set(d, { attr: { cx: ln.x1, cy: ln.y1 }, opacity: 0 })
+          .to(d, { opacity: 0.85, duration: 0.2 })
+          .to(d, { attr: { cx: ln.x2, cy: ln.y2 }, duration: 1.0, ease: 'power1.inOut' }, '<')
+          .to(d, { opacity: 0, duration: 0.2 }, '-=0.2');
+        ambientItems.push(tl);
+      });
+
+      const { halo, core } = addAmbientPulsePair(svg, 5, '#F05A19');
+      const tlOut = gsap.timeline({ repeat: -1, repeatDelay: 0.9 });
+      tlOut.set([halo, core], { attr: { cx: 753.6, cy: 379.2 }, opacity: 0 })
+        .to(core, { opacity: 0.95, duration: 0.2 })
+        .to(halo, { opacity: 0.26, duration: 0.2 }, '<')
+        .to([halo, core], { attr: { cx: 808.3, cy: 379.2 }, duration: 1.1, ease: 'power1.inOut' }, '<')
+        .to([halo, core], { opacity: 0, duration: 0.25 }, '-=0.25');
+      ambientItems.push(tlOut);
+
+      const card78 = Array.from(slideEl.querySelectorAll('.sh-rect[data-role="content"]')).find(
+        (el) => el.style.background && el.style.background.toUpperCase().includes('FFF0E7')
+      );
+      if (card78) {
+        ambientItems.push(
+          gsap.to(card78, {
+            boxShadow: '0 10px 30px rgba(240, 90, 25, 0.22)',
+            duration: 2.4,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut'
+          })
+        );
+      }
       return;
     }
 
-    // 04. PERFILAMIENTO: respiración suave en H1–H4 + acento en H4 cada unidad
+    // 03. LA SOLUCIÓN: oleada clara en 01 PERFILA → 02 RECOMIENDA → 03 ANALIZA + pulsos en flechas
+    if (slideIndex === 2) {
+      const cards = Array.from(slideEl.querySelectorAll('.sh-rect[data-role="content"]')).filter(
+        (el) => parseFloat(el.style.width) > 300 && parseFloat(el.style.height) > 200
+      );
+      if (cards.length) {
+        ambientItems.push(
+          gsap.to(cards, {
+            y: -6,
+            boxShadow: '0 12px 28px rgba(240, 90, 25, 0.16)',
+            duration: 2.2,
+            stagger: { each: 0.75, repeat: -1, yoyo: true },
+            ease: 'sine.inOut'
+          })
+        );
+      }
+      [429.1, 826.6].forEach((sx, ai) => {
+        const d = addAmbientDot(svg, 4.5, '#F05A19', 0);
+        const tl = gsap.timeline({ repeat: -1, delay: ai * 0.8, repeatDelay: 1.0 });
+        tl.set(d, { attr: { cx: sx, cy: 385.9 }, opacity: 0 })
+          .to(d, { opacity: 0.9, duration: 0.15 })
+          .to(d, { attr: { cx: sx + 28, cy: 385.9 }, duration: 0.75, ease: 'power1.inOut' }, '<')
+          .to(d, { opacity: 0, duration: 0.2 }, '-=0.15');
+        ambientItems.push(tl);
+      });
+      return;
+    }
+
+    // 04. PERFILAMIENTO: elevación secuencial H1–H4 + pulso en línea temporal inferior
     if (slideIndex === 3) {
       const cards = Array.from(slideEl.querySelectorAll('.sh-rect[data-role="content"]')).filter(
         (el) => parseFloat(el.style.width) > 260 && parseFloat(el.style.height) > 240
@@ -267,60 +297,75 @@
       if (cards.length) {
         ambientItems.push(
           gsap.to(cards, {
-            y: -3,
-            duration: 2.5,
-            stagger: { each: 0.7, repeat: -1, yoyo: true },
+            y: -6,
+            boxShadow: '0 10px 24px rgba(28, 38, 51, 0.10)',
+            duration: 2.1,
+            stagger: { each: 0.55, repeat: -1, yoyo: true },
             ease: 'sine.inOut'
           })
         );
       }
+      const d1 = addAmbientDot(svg, 4.5, '#F05A19', 0);
+      const tl1 = gsap.timeline({ repeat: -1, repeatDelay: 0.8 });
+      tl1.set(d1, { attr: { cx: 76.8, cy: 544.3 }, opacity: 0 })
+        .to(d1, { opacity: 0.9, duration: 0.25 })
+        .to(d1, { attr: { cx: 900.5, cy: 544.3 }, duration: 2.8, ease: 'sine.inOut' }, '<')
+        .to(d1, { opacity: 0, duration: 0.25 }, '-=0.25');
+      ambientItems.push(tl1);
+
+      const d2 = addAmbientDot(svg, 4.5, '#187D71', 0);
+      const tl2 = gsap.timeline({ repeat: -1, delay: 0.8, repeatDelay: 0.8 });
+      tl2.set(d2, { attr: { cx: 958.1, cy: 544.3 }, opacity: 0 })
+        .to(d2, { opacity: 0.9, duration: 0.25 })
+        .to(d2, { attr: { cx: 1215.4, cy: 544.3 }, duration: 1.6, ease: 'sine.inOut' }, '<')
+        .to(d2, { opacity: 0, duration: 0.25 }, '-=0.25');
+      ambientItems.push(tl2);
       return;
     }
 
-    // 05. EXPERIENCIA DEL ESTUDIANTE: dos puntos recorren Perfil A (naranja) y Perfil B (teal) hasta Evaluación
-    if (slideIndex === 4 && svg) {
-      const dotA = addAmbientDot(svg, 4.5, '#F05A19', 0);
-      const tlA = gsap.timeline({ repeat: -1, repeatDelay: 0.8 });
-      tlA.set(dotA, { attr: { cx: 394, cy: 307.2 }, opacity: 0 })
-        .to(dotA, { opacity: 0.85, duration: 0.35 })
-        .to(dotA, { attr: { cx: 993.6, cy: 307.2 }, duration: 3.0, ease: 'none' }, '<')
-        .to(dotA, { attr: { cx: 1042, cy: 387.8 }, duration: 0.9, ease: 'sine.inOut' })
-        .to(dotA, { opacity: 0, duration: 0.3 }, '-=0.25');
+    // 05. EXPERIENCIA DEL ESTUDIANTE: dos partículas con halo sobre las tarjetas hasta MISMA EVALUACIÓN
+    if (slideIndex === 4) {
+      const pA = addAmbientPulsePair(svg, 5.5, '#F05A19');
+      const tlA = gsap.timeline({ repeat: -1, repeatDelay: 0.6 });
+      tlA.set([pA.halo, pA.core], { attr: { cx: 394, cy: 261.1 }, opacity: 0 })
+        .to(pA.core, { opacity: 0.95, duration: 0.3 })
+        .to(pA.halo, { opacity: 0.28, duration: 0.3 }, '<')
+        .to([pA.halo, pA.core], { attr: { cx: 993.6, cy: 261.1 }, duration: 2.8, ease: 'none' }, '<')
+        .to([pA.halo, pA.core], { attr: { cx: 1050.2, cy: 387.8 }, duration: 0.9, ease: 'sine.inOut' })
+        .to([pA.halo, pA.core], { opacity: 0, duration: 0.3 }, '-=0.25');
       ambientItems.push(tlA);
 
-      const dotB = addAmbientDot(svg, 4.5, '#187D71', 0);
-      const tlB = gsap.timeline({ repeat: -1, delay: 1.2, repeatDelay: 0.8 });
-      tlB.set(dotB, { attr: { cx: 394, cy: 469.4 }, opacity: 0 })
-        .to(dotB, { opacity: 0.85, duration: 0.35 })
-        .to(dotB, { attr: { cx: 993.6, cy: 469.4 }, duration: 3.0, ease: 'none' }, '<')
-        .to(dotB, { attr: { cx: 1042, cy: 387.8 }, duration: 0.9, ease: 'sine.inOut' })
-        .to(dotB, { opacity: 0, duration: 0.3 }, '-=0.25');
+      const pB = addAmbientPulsePair(svg, 5.5, '#187D71');
+      const tlB = gsap.timeline({ repeat: -1, delay: 1.0, repeatDelay: 0.6 });
+      tlB.set([pB.halo, pB.core], { attr: { cx: 394, cy: 515.6 }, opacity: 0 })
+        .to(pB.core, { opacity: 0.95, duration: 0.3 })
+        .to(pB.halo, { opacity: 0.28, duration: 0.3 }, '<')
+        .to([pB.halo, pB.core], { attr: { cx: 993.6, cy: 515.6 }, duration: 2.8, ease: 'none' }, '<')
+        .to([pB.halo, pB.core], { attr: { cx: 1050.2, cy: 387.8 }, duration: 0.9, ease: 'sine.inOut' })
+        .to([pB.halo, pB.core], { opacity: 0, duration: 0.3 }, '-=0.25');
       ambientItems.push(tlB);
       return;
     }
 
-    // 06. MOTOR HÍBRIDO: flecha central con flujo suave + brillo sutil en tarjeta 02
+    // 06. MOTOR HÍBRIDO: pulso cruzando la flecha central + resplandor en tarjeta 02
     if (slideIndex === 5) {
-      const arrow = slideEl.querySelector('svg .anim-line[data-role="content"]');
-      if (arrow) {
-        ambientItems.push(
-          gsap.to(arrow, {
-            x: 4,
-            duration: 1.8,
-            repeat: -1,
-            yoyo: true,
-            ease: 'sine.inOut'
-          })
-        );
-      }
+      const { halo, core } = addAmbientPulsePair(svg, 5.5, '#F05A19');
+      const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.9 });
+      tl.set([halo, core], { attr: { cx: 590.4, cy: 376.3 }, opacity: 0 })
+        .to(core, { opacity: 0.95, duration: 0.2 })
+        .to(halo, { opacity: 0.3, duration: 0.2 }, '<')
+        .to([halo, core], { attr: { cx: 673.9, cy: 376.3 }, duration: 1.25, ease: 'power1.inOut' }, '<')
+        .to([halo, core], { opacity: 0, duration: 0.25 }, '-=0.2');
+      ambientItems.push(tl);
+
       const darkCard = Array.from(slideEl.querySelectorAll('.sh-rect[data-role="content"]')).find(
         (el) => el.style.background && el.style.background.toUpperCase().includes('141B25')
       );
       if (darkCard) {
         ambientItems.push(
           gsap.to(darkCard, {
-            boxShadow: '0 10px 30px rgba(240, 90, 25, 0.16)',
-            duration: 3.0,
+            boxShadow: '0 14px 36px rgba(240, 90, 25, 0.24)',
+            duration: 2.6,
             repeat: -1,
             yoyo: true,
             ease: 'sine.inOut'
@@ -330,23 +375,40 @@
       return;
     }
 
-    // 07. ARQUITECTURA: pulsos de sincronización ETL por las flechas hacia Power BI
-    if (slideIndex === 6 && svg) {
-      const syncDot = addAmbientDot(svg, 4.2, '#F05A19', 0);
-      const tl = gsap.timeline({ repeat: -1, repeatDelay: 1.0 });
-      tl.set(syncDot, { attr: { cx: 416, cy: 382.1 }, opacity: 0 })
-        .to(syncDot, { opacity: 0.9, duration: 0.2 })
-        .to(syncDot, { attr: { cx: 462, cy: 382.1 }, duration: 0.75, ease: 'power1.inOut' }, '<')
-        .to(syncDot, { opacity: 0, duration: 0.2 })
-        .set(syncDot, { attr: { cx: 816, cy: 382.1 } })
-        .to(syncDot, { opacity: 0.9, duration: 0.2 })
-        .to(syncDot, { attr: { cx: 883, cy: 382.1 }, duration: 0.9, ease: 'power1.inOut' }, '<')
-        .to(syncDot, { opacity: 0, duration: 0.2 });
+    // 07. ARQUITECTURA: pulsos ETL continuos en ambas flechas + oleada en las 3 píldoras
+    if (slideIndex === 6) {
+      const { halo, core } = addAmbientPulsePair(svg, 5, '#F05A19');
+      const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.8 });
+      tl.set([halo, core], { attr: { cx: 415.7, cy: 382.1 }, opacity: 0 })
+        .to(core, { opacity: 0.95, duration: 0.2 })
+        .to(halo, { opacity: 0.28, duration: 0.2 }, '<')
+        .to([halo, core], { attr: { cx: 461.8, cy: 382.1 }, duration: 0.75, ease: 'power1.inOut' }, '<')
+        .to([halo, core], { opacity: 0, duration: 0.2 })
+        .set([halo, core], { attr: { cx: 816.0, cy: 382.1 } })
+        .to(core, { opacity: 0.95, duration: 0.2 })
+        .to(halo, { opacity: 0.28, duration: 0.2 }, '<')
+        .to([halo, core], { attr: { cx: 883.2, cy: 382.1 }, duration: 0.9, ease: 'power1.inOut' }, '<')
+        .to([halo, core], { opacity: 0, duration: 0.2 });
       ambientItems.push(tl);
+
+      const pills = Array.from(slideEl.querySelectorAll('.sh-rect[data-role="content"]')).filter(
+        (el) => el.style.background && el.style.background.toUpperCase().includes('FFF0E7')
+      );
+      if (pills.length) {
+        ambientItems.push(
+          gsap.to(pills, {
+            y: -4,
+            boxShadow: '0 6px 18px rgba(240, 90, 25, 0.16)',
+            duration: 2.0,
+            stagger: { each: 0.65, repeat: -1, yoyo: true },
+            ease: 'sine.inOut'
+          })
+        );
+      }
       return;
     }
 
-    // 08. ANALÍTICA EDUCATIVA: semáforo de indicadores (RIESGO con halo sutil)
+    // 08. ANALÍTICA EDUCATIVA: semáforo vivo + onda radar sutil en RIESGO
     if (slideIndex === 7) {
       const ellipses = slideEl.querySelectorAll('.sh-ellipse[data-role="content"]');
       if (ellipses.length) {
@@ -354,10 +416,9 @@
           const isRisk = idx === ellipses.length - 1;
           ambientItems.push(
             gsap.to(el, {
-              scale: isRisk ? 1.28 : 1.16,
-              boxShadow: isRisk ? '0 0 0 8px rgba(240, 90, 25, 0)' : 'none',
-              duration: isRisk ? 2.2 : 2.8,
-              delay: idx * 0.5,
+              scale: isRisk ? 1.35 : 1.22,
+              duration: isRisk ? 1.9 : 2.5,
+              delay: idx * 0.45,
               repeat: -1,
               yoyo: true,
               ease: 'sine.inOut'
@@ -365,10 +426,19 @@
           );
         });
       }
+      const riskRing = addAmbientDot(svg, 8, 'none', 0);
+      riskRing.setAttribute('cx', '94.1');
+      riskRing.setAttribute('cy', '514.6');
+      riskRing.setAttribute('stroke', '#F05A19');
+      riskRing.setAttribute('stroke-width', '2');
+      const tlRing = gsap.timeline({ repeat: -1, repeatDelay: 0.8 });
+      tlRing.set(riskRing, { attr: { r: 8 }, opacity: 0.75 })
+        .to(riskRing, { attr: { r: 24 }, opacity: 0, duration: 1.8, ease: 'power2.out' });
+      ambientItems.push(tlRing);
       return;
     }
 
-    // 09. EVALUACIÓN CIENTÍFICA: flotación alternada sutil en Experimental y Control
+    // 09. EVALUACIÓN CIENTÍFICA: flotación suave alternada + pulso en ≈15
     if (slideIndex === 8) {
       const cards = Array.from(slideEl.querySelectorAll('.sh-rect[data-role="content"]')).filter(
         (el) => parseFloat(el.style.width) > 500 && parseFloat(el.style.height) > 150
@@ -376,9 +446,24 @@
       if (cards.length) {
         ambientItems.push(
           gsap.to(cards, {
-            y: -3,
-            duration: 3.0,
-            stagger: { each: 1.2, repeat: -1, yoyo: true },
+            y: -5,
+            boxShadow: '0 10px 26px rgba(28, 38, 51, 0.09)',
+            duration: 2.5,
+            stagger: { each: 1.0, repeat: -1, yoyo: true },
+            ease: 'sine.inOut'
+          })
+        );
+      }
+      const nums = slideEl.querySelectorAll('.count-up');
+      if (nums.length) {
+        ambientItems.push(
+          gsap.to(nums, {
+            scale: 1.06,
+            display: 'inline-block',
+            duration: 2.5,
+            stagger: 1.0,
+            repeat: -1,
+            yoyo: true,
             ease: 'sine.inOut'
           })
         );
@@ -386,7 +471,7 @@
       return;
     }
 
-    // 10. DIFERENCIACIÓN: oleada en tarjetas 01–03 + latido suave en el "0"
+    // 10. DIFERENCIACIÓN: oleada en tarjetas 01–03 + latido claro en el "0"
     if (slideIndex === 9) {
       const cards = Array.from(slideEl.querySelectorAll('.sh-rect[data-role="content"]')).filter(
         (el) => parseFloat(el.style.width) > 300 && parseFloat(el.style.height) > 240
@@ -394,9 +479,10 @@
       if (cards.length) {
         ambientItems.push(
           gsap.to(cards, {
-            y: -3,
-            duration: 2.7,
-            stagger: { each: 0.85, repeat: -1, yoyo: true },
+            y: -6,
+            boxShadow: '0 12px 26px rgba(240, 90, 25, 0.14)',
+            duration: 2.2,
+            stagger: { each: 0.75, repeat: -1, yoyo: true },
             ease: 'sine.inOut'
           })
         );
@@ -407,8 +493,8 @@
       if (zeroBox) {
         ambientItems.push(
           gsap.to(zeroBox, {
-            scale: 1.07,
-            duration: 2.6,
+            scale: 1.12,
+            duration: 2.2,
             repeat: -1,
             yoyo: true,
             ease: 'sine.inOut'
@@ -418,7 +504,7 @@
       return;
     }
 
-    // 11. FACTIBILIDAD Y RESPONSABILIDAD: respiración serena en Privacidad, Docencia, Validación
+    // 11. FACTIBILIDAD Y RESPONSABILIDAD: oleada serena en Privacidad, Docencia, Validación
     if (slideIndex === 10) {
       const cards = Array.from(slideEl.querySelectorAll('.sh-rect[data-role="content"]')).filter(
         (el) => parseFloat(el.style.width) > 300 && parseFloat(el.style.height) > 280
@@ -426,9 +512,10 @@
       if (cards.length) {
         ambientItems.push(
           gsap.to(cards, {
-            y: -3,
-            duration: 2.9,
-            stagger: { each: 0.95, repeat: -1, yoyo: true },
+            y: -6,
+            boxShadow: '0 12px 26px rgba(28, 38, 51, 0.09)',
+            duration: 2.4,
+            stagger: { each: 0.85, repeat: -1, yoyo: true },
             ease: 'sine.inOut'
           })
         );
@@ -436,28 +523,25 @@
       return;
     }
 
-    // 12. CIERRE: respiración luminosa muy sutil en el mensaje naranja y línea divisoria
+    // 12. CIERRE: barrido de luz sutil sobre la línea divisoria + respiración en la frase naranja
     if (slideIndex === 11) {
+      const { halo, core } = addAmbientPulsePair(svg, 4, '#F05A19');
+      const tlSweep = gsap.timeline({ repeat: -1, repeatDelay: 1.2 });
+      tlSweep.set([halo, core], { attr: { cx: 67.2, cy: 482.9 }, opacity: 0 })
+        .to(core, { opacity: 0.85, duration: 0.4 })
+        .to(halo, { opacity: 0.25, duration: 0.4 }, '<')
+        .to([halo, core], { attr: { cx: 1207.7, cy: 482.9 }, duration: 3.6, ease: 'sine.inOut' }, '<')
+        .to([halo, core], { opacity: 0, duration: 0.4 }, '-=0.4');
+      ambientItems.push(tlSweep);
+
       const orangeHeadline = Array.from(slideEl.querySelectorAll('.sh-rect[data-role="content"]')).find(
         (el) => el.innerText.includes('Es una meta común')
       );
       if (orangeHeadline) {
         ambientItems.push(
           gsap.to(orangeHeadline, {
-            opacity: 0.86,
-            duration: 3.2,
-            repeat: -1,
-            yoyo: true,
-            ease: 'sine.inOut'
-          })
-        );
-      }
-      const divider = slideEl.querySelector('svg .anim-line[data-role="content"]');
-      if (divider) {
-        ambientItems.push(
-          gsap.to(divider, {
-            opacity: 0.5,
-            duration: 3.6,
+            opacity: 0.84,
+            duration: 2.8,
             repeat: -1,
             yoyo: true,
             ease: 'sine.inOut'
