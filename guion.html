@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trayecta · Guion de Concurso (10 minutos)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6F5F2;
+      --surface: #FFFFFF;
+      --dark: #141B25;
+      --ink: #1C2633;
+      --muted: #53606B;
+      --accent: #F05A19;
+      --accent-soft: #FFF0E7;
+      --teal: #187D71;
+      --border: #D8DCE0;
+      --font: 'Aptos', 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .top {
+      background: var(--dark);
+      color: #FFFFFF;
+      border-bottom: 4px solid var(--accent);
+      padding: 16px 24px 0;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .top-inner { max-width: 1120px; margin: 0 auto; }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .brand { font-size: 18px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+    .brand span { color: var(--accent); }
+    .top-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .progress-label { font-size: 13px; color: #AAB4BE; font-weight: 600; }
+    .progress-label b { color: #FFFFFF; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; }
+    .tab {
+      appearance: none; border: 0; background: transparent; color: #AAB4BE;
+      font-family: var(--font); font-size: 13px; font-weight: 700; letter-spacing: 0.04em;
+      text-transform: uppercase; padding: 10px 16px; cursor: pointer;
+      border-bottom: 3px solid transparent; transition: color 0.15s, border-color 0.15s;
+    }
+    .tab:hover { color: #FFFFFF; }
+    .tab[aria-selected="true"] { color: #FFFFFF; border-bottom-color: var(--accent); }
+    main { max-width: 1120px; margin: 28px auto 64px; padding: 0 24px; }
+    .panel { display: none; }
+    .panel.is-active { display: block; }
+    .panel-intro { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+    .kbd {
+      display: inline-block; padding: 1px 6px; font-size: 12px; font-weight: 700;
+      border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--ink);
+    }
+    .btn {
+      appearance: none; border: 1.5px solid var(--ink); background: var(--surface); color: var(--ink);
+      font-family: var(--font); font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+      text-transform: uppercase; padding: 8px 14px; border-radius: 4px; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+      transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .btn:hover:not(:disabled) { background: var(--ink); color: #FFFFFF; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn--accent { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+    .btn--accent:hover { background: #D94C10; border-color: #D94C10; }
+    .btn.is-on { background: var(--teal); border-color: var(--teal); color: #FFFFFF; }
+
+    .rehearse { display: grid; grid-template-columns: 290px 1fr; gap: 22px; align-items: start; }
+    .slide-list {
+      list-style: none; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 6px; overflow: hidden;
+    }
+    .slide-item {
+      width: 100%; border: 0; border-bottom: 1px solid var(--border); background: transparent;
+      padding: 10px 12px; display: grid; grid-template-columns: 28px 1fr auto; gap: 8px;
+      align-items: center; text-align: left; cursor: pointer; font-family: var(--font);
+    }
+    .slide-item:last-child { border-bottom: 0; }
+    .slide-item:hover { background: var(--bg); }
+    .slide-item.is-current { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+    .slide-item .num { font-weight: 800; font-size: 12px; color: var(--accent); }
+    .slide-item .ttl { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .slide-item .dur { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .slide-item.is-done .ttl::after { content: " ✓"; color: var(--teal); font-weight: 800; }
+
+    .stage-card {
+      background: var(--surface); border: 1px solid var(--border); border-left: 6px solid var(--accent);
+      border-radius: 6px; padding: 24px 28px;
+    }
+    .stage-meta {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 8px;
+    }
+    .stage-meta .time { color: var(--muted); }
+    .stage-title { font-size: 26px; font-weight: 800; line-height: 1.15; margin-bottom: 6px; }
+    .stage-section { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+    .label {
+      display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
+    }
+    .label--accent { color: var(--accent); }
+    .say-wrap {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 4px;
+      padding: 16px 18px; margin-bottom: 18px;
+    }
+    .say { font-size: 16px; line-height: 1.55; color: var(--ink); }
+    .say-hint { display: none; font-size: 14px; color: var(--muted); font-style: italic; }
+    .say-wrap.is-hidden .say { display: none; }
+    .say-wrap.is-hidden .say-hint { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; margin-bottom: 18px; }
+    .keys { padding-left: 18px; font-size: 14px; }
+    .keys li + li { margin-top: 6px; }
+    .screen { font-size: 14px; color: var(--muted); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      font-size: 12px; font-weight: 700; background: var(--accent-soft); color: var(--accent);
+      padding: 3px 8px; border-radius: 4px;
+    }
+    .chip--none { background: var(--bg); color: var(--muted); font-weight: 600; }
+    .transition {
+      font-size: 14px; padding: 10px 14px; background: var(--dark); color: #FFFFFF;
+      border-radius: 4px; margin-bottom: 18px;
+    }
+    .transition span { color: var(--accent); font-weight: 800; text-transform: uppercase; font-size: 12px; margin-right: 6px; }
+
+    .trainer {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding-top: 14px; border-top: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .clock { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 112px; }
+    .clock small { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .clock.is-over { color: var(--accent); }
+    .bar { flex: 1; min-width: 120px; height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 0%; background: var(--teal); transition: width 0.1s linear; }
+    .bar.is-over i { background: var(--accent); }
+    .nav-row { display: flex; justify-content: space-between; }
+
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+    .card {
+      appearance: none; border: 1px solid var(--border); border-left: 5px solid var(--accent);
+      background: var(--surface); border-radius: 6px; padding: 16px; text-align: left;
+      cursor: pointer; font-family: var(--font); display: flex; flex-direction: column; gap: 8px;
+    }
+    .card .q { font-size: 15px; font-weight: 700; color: var(--ink); }
+    .card .a { display: none; font-size: 14px; color: var(--teal); font-weight: 600; }
+    .card .hint { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .card.is-flipped .a { display: block; }
+    .card.is-flipped .hint { display: none; }
+
+    .filter {
+      width: 100%; max-width: 420px; padding: 10px 14px; font-family: var(--font); font-size: 14px;
+      border: 1px solid var(--border); border-radius: 4px; margin-bottom: 16px; background: var(--surface);
+    }
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 11px 14px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--dark); color: #FFFFFF; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+    .qa { display: flex; flex-direction: column; gap: 10px; }
+    .qa details { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 14px 18px; }
+    .qa summary { cursor: pointer; font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 10px; }
+    .qa .id {
+      background: var(--accent); color: #FFFFFF; font-size: 11px; font-weight: 800;
+      padding: 2px 7px; border-radius: 4px; flex-shrink: 0;
+    }
+    .qa .id--out { background: var(--muted); }
+    .qa-body { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 6px; font-size: 14px; }
+    .qa-body b { color: var(--accent); margin-right: 6px; text-transform: uppercase; font-size: 12px; }
+    .out-note { font-size: 12px; color: var(--muted); font-style: italic; }
+
+    .quiz { display: grid; gap: 14px; margin-bottom: 18px; }
+    .quiz-item { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 16px 18px; }
+    .quiz-item h3 { font-size: 15px; margin-bottom: 10px; }
+    .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+    .opt {
+      appearance: none; border: 1px solid var(--border); background: var(--bg); padding: 9px 12px;
+      border-radius: 4px; text-align: left; cursor: pointer; font-family: var(--font); font-size: 13px; font-weight: 600;
+    }
+    .opt.is-right { background: #E4F2EF; border-color: var(--teal); color: var(--teal); }
+    .opt.is-wrong { background: #FFF0E7; border-color: var(--accent); color: var(--accent); }
+    .explain { display: none; margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .quiz-item.is-answered .explain { display: block; }
+    .score { font-size: 16px; font-weight: 800; }
+
+    .print-only { display: none; }
+    @media (max-width: 860px) {
+      .rehearse, .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media print {
+      @page { size: A4; margin: 14mm; }
+      .top, .no-print, .rehearse, .trainer, .nav-row, .filter { display: none !important; }
+      .panel { display: block !important; page-break-after: always; }
+      .panel:last-of-type { page-break-after: auto; }
+      .print-only { display: block !important; }
+      .print-slide { border: 1px solid #D8DCE0; border-left: 5px solid #F05A19; padding: 12px 14px; margin-bottom: 12px; break-inside: avoid; }
+      .card .a, .explain { display: block !important; }
+      .card .hint { display: none !important; }
+      .qa details .qa-body { display: grid !important; }
+      .opt[data-correct="true"] { background: #E4F2EF !important; border-color: #187D71 !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="top-row">
+        <div class="brand">Trayecta · <span>Guion Concurso (10 min)</span></div>
+        <div class="top-actions">
+          <div class="progress-label" id="progress-label">Dominadas: <b>0</b> / 12</div>
+          <a class="btn" href="index.html">Ver presentación</a>
+          <button class="btn btn--accent" id="btn-print" type="button">PDF / Imprimir</button>
+        </div>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button class="tab" role="tab" aria-selected="true" data-tab="ensayo">Ensayo (10 min)</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="datos">Datos clave</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="citas">Citas</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="jurado">Jurado</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="quiz">Autoevaluación</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel is-active" id="panel-ensayo" role="tabpanel">
+      <p class="panel-intro no-print">Practica cada lámina del concurso con su tiempo meta. Usa <span class="kbd">←</span><span class="kbd">→</span>, <span class="kbd">Espacio</span> para el cronómetro y <span class="kbd">H</span> para ocultar el texto. En vivo: <b>clic derecho</b> avanza y <b>clic izquierdo</b> retrocede.</p>
+      <div class="rehearse">
+        <ol class="slide-list" id="slide-list"></ol>
+        <article class="stage-card">
+          <div class="stage-meta">
+            <span id="st-num">Lámina 01 / 12</span>
+            <span class="time" id="st-time"></span>
+          </div>
+          <h1 class="stage-title" id="st-title"></h1>
+          <p class="stage-section" id="st-section"></p>
+
+          <span class="label label--accent">Qué decir</span>
+          <div class="say-wrap" id="say-wrap">
+            <p class="say" id="st-say"></p>
+            <p class="say-hint">Guion oculto. Explícalo con tus propias palabras apoyándote en las ideas clave.</p>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <span class="label">Ideas clave</span>
+              <ul class="keys" id="st-keys"></ul>
+            </div>
+            <div>
+              <span class="label">En pantalla</span>
+              <p class="screen" id="st-screen"></p>
+              <div style="height:12px;"></div>
+              <span class="label">Citas de respaldo</span>
+              <div class="chips" id="st-cites"></div>
+            </div>
+          </div>
+
+          <p class="transition"><span>Transición →</span> <q id="st-next"></q></p>
+
+          <div class="trainer">
+            <div class="clock" id="clock">0:00 <small>/ 0:40</small></div>
+            <div class="bar" id="bar"><i></i></div>
+            <button class="btn" id="btn-timer">Iniciar</button>
+            <button class="btn" id="btn-reset">Reiniciar</button>
+            <button class="btn" id="btn-hide">Ocultar guion</button>
+            <button class="btn" id="btn-done">Marcar dominada</button>
+          </div>
+
+          <div class="nav-row">
+            <button class="btn" id="btn-prev">← Anterior</button>
+            <button class="btn" id="btn-next">Siguiente →</button>
+          </div>
+        </article>
+      </div>
+      <div class="print-only" id="print-slides"></div>
+    </section>
+
+    <section class="panel" id="panel-datos" role="tabpanel">
+      <p class="panel-intro">Tarjetas con los datos clave del protocolo (`Protocolo_Bonito.docx`). Haz clic para ver la respuesta.</p>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <section class="panel" id="panel-citas" role="tabpanel">
+      <input class="filter" id="cite-filter" type="search" placeholder="Filtrar por autor o tema…" />
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Cita</th><th>Qué respalda</th><th>Lámina</th></tr></thead>
+          <tbody id="cite-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-jurado" role="tabpanel">
+      <p class="panel-intro">Respuestas breves con estructura <b>Responde → Sustenta → Delimita</b>.</p>
+      <div class="qa" id="qa"></div>
+    </section>
+
+    <section class="panel" id="panel-quiz" role="tabpanel">
+      <div class="quiz" id="quiz"></div>
+      <div class="score" id="score">Aciertos: <b>0</b> / 0</div>
+    </section>
+  </main>
+
+  <script id="guion-data" type="application/json">
+  {
+    "slides": [
+      {
+        "n": "01",
+        "titulo": "Una misma meta. Distintas rutas.",
+        "tiempo": "00:00 – 00:40",
+        "seg": 40,
+        "seccion": "Portada · Innovación Educativa",
+        "pantalla": "Título hero, subtítulo Trayecta, autores, asesor y diagrama de red con 3 rutas hacia la misma meta.",
+        "decir": "Buenos días. Imaginen un grupo de hasta treinta estudiantes en el mismo curso de Moodle. Todos tienen la misma meta académica, pero llegan con conocimientos previos, preferencias de formato y tiempos disponibles distintos. Hoy todos recorren exactamente el mismo camino. Somos Mariana Meneses, Alfredo Aguilar y Salvador Alejos, del Instituto Tecnológico de Morelia, con la asesoría del doctor Claudio Florián, y presentamos Trayecta: un plugin nativo para Moodle que integra perfilamiento multidimensional, recomendación híbrida de rutas y analítica educativa.",
+        "claves": ["Tensión: misma meta, estudiantes distintos, un solo camino rígido", "Presentar equipo, institución (TecNM / ITM) y asesor", "Promesa: perfilamiento + recomendación híbrida + analítica dentro de Moodle"],
+        "citas": [],
+        "transicion": "Empecemos por entender por qué ocurre este problema en el aula."
+      },
+      {
+        "n": "02",
+        "titulo": "La diversidad del aula no cabe en una ruta única",
+        "tiempo": "00:40 – 01:35",
+        "seg": 55,
+        "seccion": "El Problema",
+        "pantalla": "3 tarjetas (Conocimientos, Preferencias, Disponibilidad) → 1 secuencia → 78 estudios revisados.",
+        "decir": "En educación superior, los estudiantes que comparten un curso difieren en tres dimensiones clave: sus conocimientos de partida, los formatos en que comprenden mejor —video, lectura o práctica— y las horas semanales que pueden dedicar al estudio. Sin embargo, cuando Moodle presenta los recursos en una secuencia única para todos, esa diversidad se ignora y la información de interacción se desaprovecha (Graf et al., 2009). Además, los datos del LMS suelen quedarse en reportes descriptivos de calificaciones y asistencia sin convertirse en decisiones oportunas (Siemens & Baker, 2012). Una revisión sistemática reciente de 78 estudios entre 2019 y 2024 confirmó que, aunque existen propuestas de rutas personalizadas, la gran mayoría sigue en fase conceptual o experimental, fuera de un LMS institucional (Bayly-Castaneda et al., 2024).",
+        "claves": ["Tres diferencias: conocimientos, formato y tiempo", "Secuencia común desaprovecha interacción (Graf et al., 2009)", "Datos solo en reportes descriptivos (Siemens & Baker, 2012)", "78 estudios: mayoría conceptual o experimental (Bayly-Castaneda et al., 2024)"],
+        "citas": ["Graf et al., 2009", "Siemens & Baker, 2012", "Bayly-Castaneda et al., 2024"],
+        "transicion": "Frente a este escenario, ¿qué propone Trayecta?"
+      },
+      {
+        "n": "03",
+        "titulo": "Conocer al estudiante para orientar su aprendizaje",
+        "tiempo": "01:35 – 02:20",
+        "seg": 45,
+        "seccion": "La Solución",
+        "pantalla": "01 PERFILA → 02 RECOMIENDA → 03 ANALIZA + barra inferior de control docente.",
+        "decir": "Trayecta propone cerrar esa brecha integrando tres capacidades dentro del mismo flujo de Moodle. Primero, Perfila: construye una representación multidimensional del estudiante, sin etiquetarlo ni encasillarlo. Segundo, Recomienda: selecciona y ordena los recursos más pertinentes del curso dentro de la propia plataforma. Y tercero, Analiza: transforma los registros de actividad y las calificaciones en indicadores claros de progreso y riesgo. Todo esto con una premisa central: el estudiante recibe orientación personalizada, mientras el docente conserva en todo momento el control pedagógico del curso.",
+        "claves": ["01 Perfila: representación multidimensional", "02 Recomienda: selecciona y ordena recursos en Moodle", "03 Analiza: actividad y calificaciones en indicadores útiles", "El alumno recibe orientación; el docente conserva el control"],
+        "citas": [],
+        "transicion": "Ahora bien, ¿bastaría con aplicar un test de estilos de aprendizaje?"
+      },
+      {
+        "n": "04",
+        "titulo": "No clasificamos personas. Construimos perfiles",
+        "tiempo": "02:20 – 03:15",
+        "seg": 55,
+        "seccion": "Perfilamiento",
+        "pantalla": "H1 ILS · H2 Trayectoria · H3 Psicométrico · H4 Diagnóstico + barras de aplicación (inicio vs cada unidad).",
+        "decir": "No. Pashler y colaboradores (2008) demostraron que adaptar la enseñanza únicamente al estilo de aprendizaje declarado no ofrece evidencia suficiente de mejora. Por eso, en Trayecta el estilo es solo una dimensión más dentro de cuatro herramientas complementarias: H1, el Index of Learning Styles de Felder-Silverman de 44 ítems (Felder & Spurlin, 2005; Litzinger et al., 2007); H2, Trayectoria, que registra el formato preferido y las horas disponibles por semana; H3, un módulo psicométrico obligatorio definido por el docente o asesor; y H4, un diagnóstico de conocimientos previos. H1 a H3 se aplican al iniciar el curso, mientras que H4 se repite al comenzar cada unidad para ajustar el nivel real del alumno.",
+        "claves": ["Pashler et al. (2008): el estilo aislado no basta", "H1 ILS (44 ítems) · H2 Trayectoria (formato y tiempo) · H3 Psicométrico · H4 Diagnóstico", "H1–H3 al inicio del curso; H4 al iniciar cada unidad"],
+        "citas": ["Pashler et al., 2008", "Felder & Spurlin, 2005", "Litzinger et al., 2007"],
+        "transicion": "Veamos cómo se traduce este perfil en la experiencia real de dos estudiantes."
+      },
+      {
+        "n": "05",
+        "titulo": "Misma competencia. Dos caminos posibles",
+        "tiempo": "03:15 – 04:05",
+        "seg": 50,
+        "seccion": "Experiencia del estudiante",
+        "pantalla": "Perfil A (video, 2 h/sem) y Perfil B (texto, 4 h/sem) convergiendo en MISMA EVALUACIÓN.",
+        "decir": "En este ejemplo ilustrativo de la unidad de modelado de requisitos, dos alumnos persiguen exactamente la misma competencia. El estudiante con Perfil A parte con dominio inicial, aprende mejor con video y dispone de dos horas por semana; Trayecta le prioriza un video introductorio, un ejemplo guiado y un ejercicio básico. En cambio, el estudiante con Perfil B tiene dominio alto, prefiere lectura técnica y cuenta con cuatro horas semanales; su ruta prioriza la lectura técnica, un caso aplicado y un ejercicio avanzado. Cambian el formato y el punto de partida para no frustrar al primero ni aburrir al segundo, pero ambos convergen en los mismos objetivos y presentan exactamente la misma evaluación oficial.",
+        "claves": ["Ejemplo ilustrativo (no datos reales): modelado de requisitos", "Perfil A (inicial, video, 2 h) vs. Perfil B (alto, texto, 4 h)", "Cambian formato y dificultad; se mantienen objetivos y evaluación"],
+        "citas": [],
+        "transicion": "¿Cómo logra el motor hacer estas recomendaciones desde el primer día sin historial previo?"
+      },
+      {
+        "n": "06",
+        "titulo": "Recomienda al inicio. Se adapta con evidencia",
+        "tiempo": "04:05 – 04:55",
+        "seg": 50,
+        "seccion": "Motor Híbrido",
+        "pantalla": "01 / INICIO (Reglas) → 02 / CON INTERACCIONES (Reglas + colaborativo) + nota de calibración en piloto.",
+        "decir": "Todo recomendador enfrenta el problema del arranque en frío cuando el curso comienza y aún no hay clics registrados (Schein et al., 2002). Por eso diseñamos un motor híbrido en dos etapas (Burke, 2002). En la etapa 01, al inicio, las recomendaciones parten de reglas pedagógicas que cruzan el perfil del alumno con los metadatos IEEE LOM de cada recurso —nivel, formato, unidad y duración— (Wiley, 2002), cuidando la carga cognitiva para no saturar (Sweller, 1988) y ofreciendo múltiples representaciones bajo el Diseño Universal para el Aprendizaje (CAST, 2018). En la etapa 02, con interacciones, el motor incorpora filtrado colaborativo basado en patrones de acceso, progreso y calificaciones de estudiantes similares. Los pesos y umbrales se calibrarán en la prueba piloto.",
+        "claves": ["Solución al arranque en frío (Schein et al., 2002) con motor híbrido (Burke, 2002)", "01 Inicio: reglas con perfil + IEEE LOM (Wiley, 2002)", "Respaldo: Carga Cognitiva (Sweller, 1988) y DUA (CAST, 2018)", "02 Con interacciones: suma filtrado colaborativo progresivo"],
+        "citas": ["Burke, 2002", "Schein et al., 2002", "Wiley, 2002", "Sweller, 1988", "CAST, 2018"],
+        "transicion": "Y técnicamente, ¿por qué construimos Trayecta dentro de Moodle y no como una aplicación externa?"
+      },
+      {
+        "n": "07",
+        "titulo": "Dentro de Moodle. Sin modificar su núcleo",
+        "tiempo": "04:55 – 05:50",
+        "seg": 55,
+        "seccion": "Arquitectura y Viabilidad",
+        "pantalla": "Moodle 5.1 (local_trayecta PHP 8.3 → PostgreSQL 16 ETL estrella) → Power BI solo lectura + 3 límites de API REST.",
+        "decir": "Realizamos un estudio de viabilidad técnica sobre la instancia institucional de Moodle 5.1 y comprobamos que su API REST externa no permite hacer tres operaciones esenciales: escribir restricciones de acceso en recursos, leer los registros detallados de actividad ni programar tareas periódicas de sincronización. Por eso, local_trayecta se desarrolla en PHP 8.3 usando la API oficial de plugins de Moodle, sin tocar su código fuente. Comparte la misma base institucional PostgreSQL 16, donde una tarea programada ETL transforma los datos hacia un modelo dimensional en estrella, al cual Power BI Desktop se conecta en modo de solo lectura.",
+        "claves": ["Estudio de viabilidad: API REST NO restringe recursos, NO lee bitácoras, NO programa tareas", "Plugin nativo local_trayecta (PHP 8.3) en Moodle 5.1 sin tocar el núcleo", "Misma BD PostgreSQL 16 + tarea programada ETL hacia modelo estrella", "Power BI Desktop en modo de solo lectura"],
+        "citas": [],
+        "transicion": "¿Qué ve el docente en esa capa de analítica educativa?"
+      },
+      {
+        "n": "08",
+        "titulo": "De los datos a una intervención oportuna",
+        "tiempo": "05:50 – 06:40",
+        "seg": 50,
+        "seccion": "Analítica Educativa",
+        "pantalla": "Panel del curso (Actividad, Rendimiento, Riesgo) + tarjeta «No sustituye al docente».",
+        "decir": "Esta es la vista conceptual del panel del curso en Power BI, alimentada por el modelo en estrella (Kimball & Ross, 2013). Organiza la analítica del aprendizaje (Siemens, 2013) en tres niveles accionables: Actividad, para saber quién está participando y cuál es su avance; Rendimiento, con evaluaciones parciales para detectar qué unidad requiere refuerzo grupal; y Riesgo, con señales tempranas de rezago para identificar quién necesita acompañamiento (Schwendimann et al., 2017). El propósito es claro: este tablero no sustituye al docente, sino que le da evidencia oportuna para decidir cuándo intervenir.",
+        "claves": ["Vista conceptual del tablero (indicadores previstos, no medidos)", "Actividad (participación) · Rendimiento (refuerzo) · Riesgo (rezago)", "Respaldo: Siemens (2013), Kimball & Ross (2013), Schwendimann et al. (2017)", "Apoya la decisión docente, no la sustituye"],
+        "citas": ["Siemens, 2013", "Kimball & Ross, 2013", "Schwendimann et al., 2017"],
+        "transicion": "Como proyecto de investigación tecnológica, ¿cómo vamos a comprobar si realmente funciona?"
+      },
+      {
+        "n": "09",
+        "titulo": "No prometemos resultados. Los evaluaremos",
+        "tiempo": "06:40 – 07:35",
+        "seg": 55,
+        "seccion": "Evaluación Científica",
+        "pantalla": "Pre-test → mismas evaluaciones oficiales; ≈15 Experimental vs ≈15 Control; PHPUnit/piloto, SUS ≥ 68, TAM ≥ 4/5.",
+        "decir": "No asumimos mejoras por adelantado: las someteremos a evaluación en la materia de Fundamentos de Ingeniería de Software, de ISC, en el semestre agosto-diciembre de 2027. Antes del despliegue realizaremos pruebas unitarias y de integración con PHPUnit y una prueba piloto con diez voluntarios para confirmar una confiabilidad mínima de alfa de Cronbach de 0.70. Después, en el grupo de 25 a 30 estudiantes, aplicaremos un diseño cuasiexperimental con pre-test inicial: alrededor de quince alumnos en el grupo experimental con Trayecta y quince en el grupo de control con Moodle estándar, ambos con las mismas evaluaciones oficiales. Al grupo experimental le mediremos usabilidad con SUS (meta mayor o igual a 68), aceptación con TAM (meta mayor o igual a 4 sobre 5) y el tamaño del efecto en la ganancia académica.",
+        "claves": ["Escenario: Fundamentos de Ing. de Software (ISC, ago–dic 2027), 25–30 alumnos", "Antes del aula: PHPUnit + piloto de 10 voluntarios (α ≥ 0.70)", "Cuasiexperimental: pre-test y mismas evaluaciones oficiales (≈15 vs ≈15)", "Metas: SUS ≥ 68, TAM ≥ 4/5 y ganancia / tamaño del efecto"],
+        "citas": [],
+        "transicion": "¿Qué distingue entonces a Trayecta de otras herramientas educativas?"
+      },
+      {
+        "n": "10",
+        "titulo": "La innovación está en cerrar el ciclo",
+        "tiempo": "07:35 – 08:25",
+        "seg": 50,
+        "seccion": "Diferenciación",
+        "pantalla": "01 Personalización · 02 Adaptación real · 03 Evidencia + barra «0 servidores de aplicación adicionales».",
+        "decir": "La innovación de Trayecta no está en inventar otro cuestionario ni otro tablero aislado, sino en cerrar el ciclo completo dentro de la institución: 01, Personalización, combinando cuatro herramientas y diagnóstico continuo por unidad; 02, Adaptación real, aplicando rutas y restricciones nativas dentro de Moodle que evolucionan con la interacción; y 03, Evidencia, integrando analítica educativa y comparación controlada frente a Moodle estándar (Bayly-Castaneda et al., 2024; Jivet et al., 2018; Kimball & Ross, 2013). Todo esto operando sobre la infraestructura que el ITM ya tiene: cero servidores de aplicación adicionales previstos.",
+        "claves": ["01 Personalización + 02 Adaptación real en Moodle + 03 Evidencia controlada", "0 servidores de aplicación adicionales: usa infraestructura existente", "Diseño replicable en cualquier Moodle 5.1"],
+        "citas": ["Bayly-Castaneda et al., 2024", "Jivet et al., 2018", "Kimball & Ross, 2013"],
+        "transicion": "Para que esta innovación sea factible y responsable, también fijamos límites claros."
+      },
+      {
+        "n": "11",
+        "titulo": "Un proyecto viable exige límites claros",
+        "tiempo": "08:25 – 09:15",
+        "seg": 50,
+        "seccion": "Factibilidad y Responsabilidad",
+        "pantalla": "3 pilares: PRIVACIDAD (LGPDPPSO) · DOCENCIA (H3/H4) · VALIDACIÓN (DSR pasos).",
+        "decir": "Un proyecto viable en el aula debe respetar tres pilares. Primero, Privacidad: operamos bajo la Ley General de Protección de Datos Personales en Posesión de Sujetos Obligados (DOF, 2025), con consentimiento informado obligatorio, anonimización para análisis, roles nativos de Moodle y conexión de solo lectura en Power BI (Slade & Prinsloo, 2013). Segundo, Docencia: el profesor mantiene el control pedagógico aportando el catálogo multiformato existente, el módulo H3 y el banco de reactivos H4. Y tercero, Validación: seguimos una ruta incremental guiada por Design Science Research (Hevner et al., 2004): prototipo funcional, pruebas automatizadas, piloto y evaluación controlada en aula.",
+        "claves": ["Privacidad: LGPDPPSO (DOF, 2025), consentimiento, anonimización, solo lectura", "Docencia: catálogo existente, H3 y reactivos H4", "Validación DSR (Hevner et al., 2004): prototipo → pruebas → piloto → aula"],
+        "citas": ["Slade & Prinsloo, 2013", "DOF, 2025", "Hevner et al., 2004"],
+        "transicion": "Con estos elementos, cerramos nuestra propuesta."
+      },
+      {
+        "n": "12",
+        "titulo": "El futuro del aprendizaje no es una sola ruta.",
+        "tiempo": "09:15 – 10:00",
+        "seg": 45,
+        "seccion": "Cierre",
+        "pantalla": "Titular blanco/naranja + TRAYECTA (Perfilar. Recomendar. Analizar.) + Próximo paso ago–dic 2027.",
+        "decir": "El futuro del aprendizaje no es una sola ruta rígida para todos. Es una meta común con caminos que se adaptan a cada estudiante sin perder el rigor académico ni el criterio del docente. Eso es Trayecta: perfilar de forma multidimensional, recomendar dentro de Moodle y analizar con evidencia para intervenir a tiempo. Nuestro próximo paso es completar el prototipo evaluado hacia la implementación en el Instituto Tecnológico de Morelia en agosto-diciembre de 2027. Muchas gracias por su atención; quedamos a su disposición para sus preguntas.",
+        "claves": ["Cierre circular con la lámina 01: misma meta, caminos que se adaptan", "Tres verbos: Perfilar. Recomendar. Analizar.", "Próximo paso: prototipo evaluado · ITM · agosto–diciembre 2027"],
+        "citas": [],
+        "transicion": "Fin de la exposición — abrir ronda de preguntas."
+      }
+    ],
+    "datos": [
+      {"p": "¿Identificador y título oficial?", "r": "2026-3-PI-011-ACA · Aplicación web de perfilamiento multidimensional del estudiante y motor de recomendación de rutas de aprendizaje integrado a Moodle."},
+      {"p": "¿Población y diseño experimental?", "r": "25–30 estudiantes de Fundamentos de Ingeniería de Software (ISC, ITM), divididos en ~15 experimental vs. ~15 control (ago–dic 2027)."},
+      {"p": "¿Stack tecnológico?", "r": "Moodle 5.1 + PHP 8.3 (plugin local_trayecta) + PostgreSQL 16 compartida (mdl_trayecta_* y modelo estrella) + Power BI Desktop solo lectura."},
+      {"p": "¿Las 4 herramientas de perfilamiento?", "r": "H1 ILS Felder-Silverman (44 ítems) · H2 Trayectoria (formato y horas/semana) · H3 Psicométrico (docente) · H4 Diagnóstico por unidad."},
+      {"p": "¿Umbrales de validación?", "r": "Piloto con 10 voluntarios (α de Cronbach ≥ 0.70), SUS ≥ 68, TAM ≥ 4.0 / 5.0 y pruebas PHPUnit unitarias y de integración."},
+      {"p": "¿Pruebas estadísticas (si pregunta el jurado)?", "r": "Shapiro-Wilk (normalidad), t de Student o U de Mann-Whitney (ganancia pre-test vs. evaluaciones oficiales) y d de Cohen (tamaño del efecto)."}
+    ],
+    "citas": [
+      {"autor": "Graf et al., 2009", "apoya": "Secuencia común en LMS desaprovecha la interacción.", "lamina": "02"},
+      {"autor": "Siemens & Baker, 2012", "apoya": "Datos del LMS limitados a reportes descriptivos.", "lamina": "02"},
+      {"autor": "Bayly-Castaneda et al., 2024", "apoya": "78 estudios: mayoría de rutas sigue conceptual o experimental.", "lamina": "02, 10"},
+      {"autor": "Pashler et al., 2008", "apoya": "Estilo aislado no basta; justifica perfil multidimensional.", "lamina": "04"},
+      {"autor": "Felder & Spurlin, 2005; Litzinger et al., 2007", "apoya": "Validez psicométrica del ILS en ingeniería.", "lamina": "04"},
+      {"autor": "Burke, 2002; Schein et al., 2002", "apoya": "Motor híbrido reglas + colaborativo contra el arranque en frío.", "lamina": "06"},
+      {"autor": "Wiley, 2002", "apoya": "Metadatos IEEE LOM para clasificar recursos.", "lamina": "06"},
+      {"autor": "Sweller, 1988; CAST, 2018", "apoya": "Carga Cognitiva (dosificar) y DUA (múltiples formatos).", "lamina": "06"},
+      {"autor": "Siemens, 2013; Schwendimann et al., 2017", "apoya": "Analítica educativa y tableros para autorregulación e intervención.", "lamina": "08"},
+      {"autor": "Kimball & Ross, 2013", "apoya": "Modelo dimensional en estrella en PostgreSQL.", "lamina": "08, 10"},
+      {"autor": "Jivet et al., 2018", "apoya": "Escasa evaluación controlada de tableros educativos.", "lamina": "10"},
+      {"autor": "Slade & Prinsloo, 2013; DOF, 2025", "apoya": "Ética de la analítica y cumplimiento LGPDPPSO.", "lamina": "11"},
+      {"autor": "Hevner et al., 2004", "apoya": "Design Science Research para validar el artefacto.", "lamina": "11"}
+    ],
+    "jurado": [
+      {"id": "D1", "rango": true, "pregunta": "Pashler et al. (2008) critican los estilos de aprendizaje. ¿Por qué usan el ILS?", "responde": "No lo usamos como criterio único, sino como una de cuatro herramientas.", "sustenta": "Se combina con Trayectoria (H2), el módulo psicométrico (H3) y el diagnóstico por unidad (H4).", "delimita": "No afirmamos que el estilo aislado mejore el rendimiento."},
+      {"id": "D2", "rango": true, "pregunta": "Con ~15 alumnos experimentales habrá arranque en frío.", "responde": "Por eso el motor es híbrido e inicia con reglas deterministas (Burke, 2002).", "sustenta": "Al inicio usa perfil + metadatos IEEE LOM y suma filtrado colaborativo progresivamente (Schein et al., 2002).", "delimita": "Los pesos y umbrales se calibrarán en la prueba piloto."},
+      {"id": "P1", "rango": true, "pregunta": "¿Por qué un plugin y no una app externa con API REST?", "responde": "Porque la API REST de Moodle 5.1 no cubre tres funciones clave.", "sustenta": "El estudio de viabilidad mostró que no permite escribir restricciones de acceso, leer registros detallados de actividad ni programar tareas ETL.", "delimita": "No se modifica el núcleo de Moodle; se usa su API de plugins."},
+      {"id": "D3", "rango": true, "pregunta": "¿Cómo protegen la privacidad en Power BI?", "responde": "Consentimiento informado, anonimización y acceso de solo lectura bajo LGPDPPSO (DOF, 2025).", "sustenta": "El esquema estrella vive en la misma base PostgreSQL institucional y Power BI Desktop solo lee datos agregados/anonimizados.", "delimita": "Sin consentimiento no se incluye al estudiante."},
+      {"id": "M1", "rango": false, "pregunta": "¿Qué pruebas estadísticas usarán para comparar cohortes?", "responde": "Shapiro-Wilk para normalidad; t de Student o U de Mann-Whitney y d de Cohen.", "sustenta": "Con grupos de ~15 alumnos se privilegia el tamaño del efecto sobre la significancia aislada, controlando nivel inicial con pre-test.", "delimita": "Respaldo metodológico; no forma parte de los 10 minutos."}
+    ],
+    "quiz": [
+      {"q": "¿Cuál es la duración total de la exposición y de cuántas láminas consta?", "o": ["8 min · 10 láminas", "10 min · 12 láminas", "12 min · 15 láminas", "5 min · 8 láminas"], "c": 1, "e": "12 diapositivas medidas exactamente para 10:00 minutos (600 s)."},
+      {"q": "¿Qué NO permite la API REST de Moodle 5.1 según el estudio de viabilidad?", "o": ["Listar cursos", "Escribir restricciones de acceso ni leer logs de actividad", "Autenticar usuarios", "Mostrar calificaciones"], "c": 1, "e": "No escribe restricciones de acceso, no lee registros detallados de actividad ni programa tareas ETL."},
+      {"q": "¿Qué herramienta se aplica al iniciar cada unidad?", "o": ["H1 ILS", "H2 Trayectoria", "H3 Psicométrico", "H4 Diagnóstico"], "c": 3, "e": "H1–H3 se aplican al iniciar el curso; H4 al iniciar cada unidad."},
+      {"q": "¿Qué metas cuantitativas se establecen para usabilidad y aceptación?", "o": ["SUS ≥ 50 · TAM ≥ 3/5", "SUS ≥ 68 · TAM ≥ 4/5", "SUS ≥ 80 · TAM ≥ 4.5/5", "Solo α ≥ 0.70"], "c": 1, "e": "SUS ≥ 68 puntos y utilidad percibida TAM ≥ 4.0 sobre 5.0."}
+    ]
+  }
+  </script>
+  <script>
+  (function () {
+    'use strict';
+    const DATA = JSON.parse(document.getElementById('guion-data').textContent);
+    const slides = DATA.slides;
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    const STORE_KEY = 'trayecta-concurso-dominadas';
+    let done = new Set();
+    try { done = new Set(JSON.parse(localStorage.getItem(STORE_KEY) || '[]')); } catch (e) {}
+    const saveDone = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify([...done])); } catch (e) {} };
+
+    let activeTab = 'ensayo';
+    document.querySelectorAll('.tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        activeTab = tab.dataset.tab;
+        document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+        document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('is-active', p.id === 'panel-' + activeTab));
+      });
+    });
+
+    let idx = 0, hidden = false;
+    const timer = { running: false, startedAt: 0, elapsed: 0, raf: 0 };
+    const fmt = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+    function renderList() {
+      $('slide-list').innerHTML = slides.map((s, i) =>
+        `<li><button class="slide-item${i === idx ? ' is-current' : ''}${done.has(s.n) ? ' is-done' : ''}" data-i="${i}">
+          <span class="num">${s.n}</span><span class="ttl">${esc(s.titulo)}</span><span class="dur">${s.seg}s</span>
+        </button></li>`).join('');
+      $('slide-list').querySelectorAll('.slide-item').forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.i))));
+      $('progress-label').innerHTML = `Dominadas: <b>${done.size}</b> / ${slides.length}`;
+    }
+
+    function renderSlide() {
+      const s = slides[idx];
+      $('st-num').textContent = `Lámina ${s.n} / ${slides.length}`;
+      $('st-time').textContent = `${s.tiempo} · ${s.seg} s`;
+      $('st-title').textContent = s.titulo;
+      $('st-section').textContent = s.seccion;
+      $('st-say').textContent = s.decir;
+      $('st-keys').innerHTML = s.claves.map((k) => `<li>${esc(k)}</li>`).join('');
+      $('st-screen').textContent = s.pantalla;
+      $('st-cites').innerHTML = s.citas.length
+        ? s.citas.map((c) => `<span class="chip">${esc(c)}</span>`).join('')
+        : '<span class="chip chip--none">Sin citas específicas</span>';
+      $('st-next').textContent = s.transicion;
+      $('btn-done').textContent = done.has(s.n) ? 'Dominada ✓' : 'Marcar dominada';
+      $('btn-done').classList.toggle('is-on', done.has(s.n));
+      $('btn-prev').disabled = idx === 0;
+      $('btn-next').disabled = idx === slides.length - 1;
+      resetTimer();
+      renderList();
+    }
+
+    function go(i) { idx = Math.max(0, Math.min(slides.length - 1, i)); renderSlide(); }
+
+    function tick() {
+      const s = slides[idx];
+      const secs = timer.elapsed + (timer.running ? (performance.now() - timer.startedAt) / 1000 : 0);
+      const over = secs > s.seg;
+      $('clock').innerHTML = `${fmt(secs)} <small>/ ${fmt(s.seg)}</small>`;
+      $('clock').classList.toggle('is-over', over);
+      $('bar').classList.toggle('is-over', over);
+      $('bar').firstElementChild.style.width = Math.min(100, (secs / s.seg) * 100) + '%';
+      if (timer.running) timer.raf = requestAnimationFrame(tick);
+    }
+
+    function toggleTimer() {
+      if (timer.running) {
+        timer.elapsed += (performance.now() - timer.startedAt) / 1000;
+        timer.running = false; cancelAnimationFrame(timer.raf);
+      } else {
+        timer.startedAt = performance.now();
+        timer.running = true; timer.raf = requestAnimationFrame(tick);
+      }
+      $('btn-timer').textContent = timer.running ? 'Pausar' : 'Iniciar';
+      $('btn-timer').classList.toggle('is-on', timer.running);
+      tick();
+    }
+
+    function resetTimer() {
+      cancelAnimationFrame(timer.raf); timer.running = false; timer.elapsed = 0;
+      $('btn-timer').textContent = 'Iniciar'; $('btn-timer').classList.remove('is-on'); tick();
+    }
+
+    function toggleHide() {
+      hidden = !hidden;
+      $('say-wrap').classList.toggle('is-hidden', hidden);
+      $('btn-hide').textContent = hidden ? 'Mostrar guion' : 'Ocultar guion';
+      $('btn-hide').classList.toggle('is-on', hidden);
+    }
+
+    $('btn-timer').addEventListener('click', toggleTimer);
+    $('btn-reset').addEventListener('click', resetTimer);
+    $('btn-hide').addEventListener('click', toggleHide);
+    $('btn-prev').addEventListener('click', () => go(idx - 1));
+    $('btn-next').addEventListener('click', () => go(idx + 1));
+    $('btn-done').addEventListener('click', () => {
+      const n = slides[idx].n;
+      if (done.has(n)) done.delete(n); else done.add(n);
+      saveDone(); renderSlide();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (activeTab !== 'ensayo' || (e.target && /INPUT|TEXTAREA/.test(e.target.tagName))) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(idx + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); go(idx - 1); }
+      else if (e.key === ' ') { e.preventDefault(); toggleTimer(); }
+      else if (e.key.toLowerCase() === 'h') { toggleHide(); }
+    });
+
+    $('cards').innerHTML = DATA.datos.map((d) =>
+      `<button class="card"><span class="q">${esc(d.p)}</span><span class="a">${esc(d.r)}</span><span class="hint">Clic para ver respuesta</span></button>`).join('');
+    $('cards').querySelectorAll('.card').forEach((c) => c.addEventListener('click', () => c.classList.toggle('is-flipped')));
+
+    function renderCites(f) {
+      const q = (f || '').toLowerCase();
+      $('cite-body').innerHTML = DATA.citas
+        .filter((c) => !q || (c.autor + ' ' + c.apoya).toLowerCase().includes(q))
+        .map((c) => `<tr><td>${esc(c.autor)}</td><td>${esc(c.apoya)}</td><td>${esc(c.lamina)}</td></tr>`).join('');
+    }
+    $('cite-filter').addEventListener('input', (e) => renderCites(e.target.value));
+    renderCites('');
+
+    $('qa').innerHTML = DATA.jurado.map((j) => `
+      <details>
+        <summary><span class="id${j.rango ? '' : ' id--out'}">${esc(j.id)}</span><span>${esc(j.pregunta)}</span></summary>
+        <div class="qa-body">
+          <p><b>Responde</b>${esc(j.responde)}</p>
+          <p><b>Sustenta</b>${esc(j.sustenta)}</p>
+          <p><b>Delimita</b>${esc(j.delimita)}</p>
+        </div>
+      </details>`).join('');
+
+    let right = 0, answered = 0;
+    $('quiz').innerHTML = DATA.quiz.map((q, qi) => `
+      <div class="quiz-item" data-q="${qi}">
+        <h3>${qi + 1}. ${esc(q.q)}</h3>
+        <div class="opts">${q.o.map((o, oi) => `<button class="opt" data-o="${oi}"${oi === q.c ? ' data-correct="true"' : ''}>${esc(o)}</button>`).join('')}</div>
+        <p class="explain">${esc(q.e)}</p>
+      </div>`).join('');
+    $('quiz').querySelectorAll('.quiz-item').forEach((item) => {
+      const q = DATA.quiz[Number(item.dataset.q)];
+      item.querySelectorAll('.opt').forEach((btn) => btn.addEventListener('click', () => {
+        if (item.classList.contains('is-answered')) return;
+        const chosen = Number(btn.dataset.o);
+        item.querySelectorAll('.opt').forEach((b) => {
+          b.disabled = true;
+          if (Number(b.dataset.o) === q.c) b.classList.add('is-right');
+        });
+        if (chosen !== q.c) btn.classList.add('is-wrong'); else right += 1;
+        answered += 1;
+        item.classList.add('is-answered');
+        $('score').innerHTML = `Aciertos: <b>${right}</b> / ${answered}`;
+      }));
+    });
+
+    $('print-slides').innerHTML = slides.map((s) => `
+      <div class="print-slide">
+        <div><b>${s.n} · ${esc(s.titulo)}</b> (${s.tiempo} · ${s.seg}s)</div>
+        <p style="margin:6px 0;">${esc(s.decir)}</p>
+        <div style="font-size:12px;color:#53606B;"><b>Claves:</b> ${s.claves.map(esc).join(' · ')}</div>
+      </div>`).join('');
+
+    $('btn-print').addEventListener('click', () => {
+      document.querySelectorAll('#qa details').forEach((d) => { d.open = true; });
+      window.print();
+    });
+
+    renderSlide();
+  })();
+  </script>
+</body>
+</html>

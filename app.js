@@ -666,6 +666,22 @@
     touchX = null;
   }, { passive: true });
 
+  // Navegación con ratón sobre el escenario:
+  // Click izquierdo = atrás | Click derecho = adelante
+  document.addEventListener('click', (e) => {
+    if (e.button !== 0) return;
+    if (overviewModal.classList.contains('is-open')) return;
+    if (e.target.closest('.hud-controls, .overview-modal, a, button')) return;
+    prevSlide();
+  });
+
+  document.addEventListener('contextmenu', (e) => {
+    if (overviewModal.classList.contains('is-open')) return;
+    if (e.target.closest('.hud-controls, .overview-modal, a, button')) return;
+    e.preventDefault();
+    nextSlide();
+  });
+
   updateHUD();
   animateSlide(0, slides[0]);
 })();
