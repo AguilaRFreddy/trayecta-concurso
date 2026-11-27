@@ -1,6 +1,7 @@
 /* ==========================================================================
-   TRAYECTA — Presentación del Concurso (12 Diapositivas)
-   Motor de escalado 1280x720, navegación y animaciones GSAP 3
+   TRAYECTA — Presentación del Concurso (12 Diapositivas) · v2
+   Motor de escalado 1280x720, navegación, entrada GSAP 3 y animaciones
+   ambientales sutiles mientras se mantiene cada diapositiva
    ========================================================================== */
 
 (function () {
@@ -16,6 +17,8 @@
 
   let current = 0;
   let activeTl = null;
+  let ambientItems = [];
+  let ambientNodes = [];
 
   /* ----------------------------------------------------------------------
      Escalado responsivo del lienzo 1280x720
@@ -32,7 +35,363 @@
   fitCanvas();
 
   /* ----------------------------------------------------------------------
-     Animación GSAP 3 por diapositiva
+     Limpieza de animaciones ambientales
+     ---------------------------------------------------------------------- */
+  function stopAmbient() {
+    ambientItems.forEach((tw) => {
+      if (tw && tw.kill) tw.kill();
+    });
+    ambientItems = [];
+    ambientNodes.forEach((n) => {
+      if (n && n.parentNode) n.parentNode.removeChild(n);
+    });
+    ambientNodes = [];
+  }
+
+  function addAmbientDot(svgLayer, r, fill, opacity) {
+    if (!svgLayer) return null;
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('r', String(r));
+    c.setAttribute('fill', fill);
+    c.setAttribute('opacity', String(opacity));
+    c.classList.add('ambient-dot');
+    svgLayer.appendChild(c);
+    ambientNodes.push(c);
+    return c;
+  }
+
+  /* ----------------------------------------------------------------------
+     Animaciones ambientales sutiles por diapositiva (v2)
+     ---------------------------------------------------------------------- */
+  function startAmbient(slideIndex, slideEl) {
+    stopAmbient();
+    if (!window.gsap) return;
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) return;
+
+    const svg = slideEl.querySelector('.sh-svg-layer');
+
+    // 01. PORTADA: pulso sereno en nodos + partículas recorriendo las 3 rutas
+    if (slideIndex === 0) {
+      const ellipses = slideEl.querySelectorAll('.sh-ellipse[data-role="content"]');
+      if (ellipses.length) {
+        ambientItems.push(
+          gsap.to(ellipses, {
+            scale: 1.15,
+            duration: 2.6,
+            stagger: 0.45,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut'
+          })
+        );
+      }
+
+      if (svg) {
+        const branches = [
+          [{ x: 870.7, y: 352.3 }, { x: 984.0, y: 211.2 }, { x: 1073.3, y: 211.2 }, { x: 1185.6, y: 352.3 }],
+          [{ x: 870.7, y: 352.3 }, { x: 984.0, y: 351.3 }, { x: 1073.3, y: 351.4 }, { x: 1185.6, y: 352.3 }],
+          [{ x: 870.7, y: 352.3 }, { x: 984.0, y: 491.5 }, { x: 1073.3, y: 491.5 }, { x: 1185.6, y: 352.3 }]
+        ];
+        branches.forEach((pts, bi) => {
+          const dot = addAmbientDot(svg, 4.5, '#F05A19', 0);
+          const tl = gsap.timeline({ repeat: -1, delay: bi * 1.1, repeatDelay: 0.9 });
+          tl.set(dot, { attr: { cx: pts[0].x, cy: pts[0].y }, opacity: 0 })
+            .to(dot, { opacity: 0.85, duration: 0.35 })
+            .to(dot, { attr: { cx: pts[1].x, cy: pts[1].y }, duration: 1.2, ease: 'sine.inOut' }, '<')
+            .to(dot, { attr: { cx: pts[2].x, cy: pts[2].y }, duration: 0.7, ease: 'none' })
+            .to(dot, { attr: { cx: pts[3].x, cy: pts[3].y, fill: '#FFFFFF' }, duration: 1.2, ease: 'sine.inOut' })
+            .to(dot, { opacity: 0, duration: 0.35 }, '-=0.35');
+          ambientItems.push(tl);
+        });
+      }
+      return;
+    }
+
+    // 02. EL PROBLEMA: puntos naranjas respiran + flujo hacia "78 estudios"
+    if (slideIndex === 1) {
+      const dots = slideEl.querySelectorAll('.sh-ellipse[data-role="content"]');
+      if (dots.length) {
+        ambientItems.push(
+          gsap.to(dots, {
+            scale: 1.22,
+            duration: 2.2,
+            stagger: 0.55,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut'
+          })
+        );
+      }
+      if (svg) {
+        const flowDot = addAmbientDot(svg, 4, '#F05A19', 0);
+        const tl = gsap.timeline({ repeat: -1, repeatDelay: 1.2 });
+        tl.set(flowDot, { attr: { cx: 754, cy: 379.2 }, opacity: 0 })
+          .to(flowDot, { opacity: 0.85, duration: 0.25 })
+          .to(flowDot, { attr: { cx: 806, cy: 379.2 }, duration: 1.2, ease: 'power1.inOut' }, '<')
+          .to(flowDot, { opacity: 0, duration: 0.25 }, '-=0.2');
+        ambientItems.push(tl);
+      }
+      const card78 = Array.from(slideEl.querySelectorAll('.sh-rect[data-role="content"]')).find(
+        (el) => el.style.background && el.style.background.toUpperCase().includes('FFF0E7')
+      );
+      if (card78) {
+        ambientItems.push(
+          gsap.to(card78, {
+            boxShadow: '0 8px 26px rgba(240, 90, 25, 0.14)',
+            duration: 2.8,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut'
+          })
+        );
+      }
+      return;
+    }
+
+    // 03. LA SOLUCIÓN: oleada sutil en 01 PERFILA → 02 RECOMIENDA → 03 ANALIZA
+    if (slideIndex === 2) {
+      const cards = Array.from(slideEl.querySelectorAll('.sh-rect[data-role="content"]')).filter(
+        (el) => parseFloat(el.style.width) > 300 && parseFloat(el.style.height) > 200
+      );
+      if (cards.length) {
+        ambientItems.push(
+          gsap.to(cards, {
+            y: -3,
+            boxShadow: '0 8px 24px rgba(28, 38, 51, 0.08)',
+            duration: 2.6,
+            stagger: { each: 0.9, repeat: -1, yoyo: true },
+            ease: 'sine.inOut'
+          })
+        );
+      }
+      const arrows = slideEl.querySelectorAll('svg .anim-line[data-role="content"]');
+      if (arrows.length) {
+        ambientItems.push(
+          gsap.to(arrows, {
+            x: 3,
+            opacity: 0.75,
+            duration: 1.8,
+            stagger: 0.5,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut'
+          })
+        );
+      }
+      return;
+    }
+
+    // 04. PERFILAMIENTO: respiración suave en H1–H4 + acento en H4 cada unidad
+    if (slideIndex === 3) {
+      const cards = Array.from(slideEl.querySelectorAll('.sh-rect[data-role="content"]')).filter(
+        (el) => parseFloat(el.style.width) > 260 && parseFloat(el.style.height) > 240
+      );
+      if (cards.length) {
+        ambientItems.push(
+          gsap.to(cards, {
+            y: -3,
+            duration: 2.5,
+            stagger: { each: 0.7, repeat: -1, yoyo: true },
+            ease: 'sine.inOut'
+          })
+        );
+      }
+      return;
+    }
+
+    // 05. EXPERIENCIA DEL ESTUDIANTE: dos puntos recorren Perfil A (naranja) y Perfil B (teal) hasta Evaluación
+    if (slideIndex === 4 && svg) {
+      const dotA = addAmbientDot(svg, 4.5, '#F05A19', 0);
+      const tlA = gsap.timeline({ repeat: -1, repeatDelay: 0.8 });
+      tlA.set(dotA, { attr: { cx: 394, cy: 307.2 }, opacity: 0 })
+        .to(dotA, { opacity: 0.85, duration: 0.35 })
+        .to(dotA, { attr: { cx: 993.6, cy: 307.2 }, duration: 3.0, ease: 'none' }, '<')
+        .to(dotA, { attr: { cx: 1042, cy: 387.8 }, duration: 0.9, ease: 'sine.inOut' })
+        .to(dotA, { opacity: 0, duration: 0.3 }, '-=0.25');
+      ambientItems.push(tlA);
+
+      const dotB = addAmbientDot(svg, 4.5, '#187D71', 0);
+      const tlB = gsap.timeline({ repeat: -1, delay: 1.2, repeatDelay: 0.8 });
+      tlB.set(dotB, { attr: { cx: 394, cy: 469.4 }, opacity: 0 })
+        .to(dotB, { opacity: 0.85, duration: 0.35 })
+        .to(dotB, { attr: { cx: 993.6, cy: 469.4 }, duration: 3.0, ease: 'none' }, '<')
+        .to(dotB, { attr: { cx: 1042, cy: 387.8 }, duration: 0.9, ease: 'sine.inOut' })
+        .to(dotB, { opacity: 0, duration: 0.3 }, '-=0.25');
+      ambientItems.push(tlB);
+      return;
+    }
+
+    // 06. MOTOR HÍBRIDO: flecha central con flujo suave + brillo sutil en tarjeta 02
+    if (slideIndex === 5) {
+      const arrow = slideEl.querySelector('svg .anim-line[data-role="content"]');
+      if (arrow) {
+        ambientItems.push(
+          gsap.to(arrow, {
+            x: 4,
+            duration: 1.8,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut'
+          })
+        );
+      }
+      const darkCard = Array.from(slideEl.querySelectorAll('.sh-rect[data-role="content"]')).find(
+        (el) => el.style.background && el.style.background.toUpperCase().includes('141B25')
+      );
+      if (darkCard) {
+        ambientItems.push(
+          gsap.to(darkCard, {
+            boxShadow: '0 10px 30px rgba(240, 90, 25, 0.16)',
+            duration: 3.0,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut'
+          })
+        );
+      }
+      return;
+    }
+
+    // 07. ARQUITECTURA: pulsos de sincronización ETL por las flechas hacia Power BI
+    if (slideIndex === 6 && svg) {
+      const syncDot = addAmbientDot(svg, 4.2, '#F05A19', 0);
+      const tl = gsap.timeline({ repeat: -1, repeatDelay: 1.0 });
+      tl.set(syncDot, { attr: { cx: 416, cy: 382.1 }, opacity: 0 })
+        .to(syncDot, { opacity: 0.9, duration: 0.2 })
+        .to(syncDot, { attr: { cx: 462, cy: 382.1 }, duration: 0.75, ease: 'power1.inOut' }, '<')
+        .to(syncDot, { opacity: 0, duration: 0.2 })
+        .set(syncDot, { attr: { cx: 816, cy: 382.1 } })
+        .to(syncDot, { opacity: 0.9, duration: 0.2 })
+        .to(syncDot, { attr: { cx: 883, cy: 382.1 }, duration: 0.9, ease: 'power1.inOut' }, '<')
+        .to(syncDot, { opacity: 0, duration: 0.2 });
+      ambientItems.push(tl);
+      return;
+    }
+
+    // 08. ANALÍTICA EDUCATIVA: semáforo de indicadores (RIESGO con halo sutil)
+    if (slideIndex === 7) {
+      const ellipses = slideEl.querySelectorAll('.sh-ellipse[data-role="content"]');
+      if (ellipses.length) {
+        ellipses.forEach((el, idx) => {
+          const isRisk = idx === ellipses.length - 1;
+          ambientItems.push(
+            gsap.to(el, {
+              scale: isRisk ? 1.28 : 1.16,
+              boxShadow: isRisk ? '0 0 0 8px rgba(240, 90, 25, 0)' : 'none',
+              duration: isRisk ? 2.2 : 2.8,
+              delay: idx * 0.5,
+              repeat: -1,
+              yoyo: true,
+              ease: 'sine.inOut'
+            })
+          );
+        });
+      }
+      return;
+    }
+
+    // 09. EVALUACIÓN CIENTÍFICA: flotación alternada sutil en Experimental y Control
+    if (slideIndex === 8) {
+      const cards = Array.from(slideEl.querySelectorAll('.sh-rect[data-role="content"]')).filter(
+        (el) => parseFloat(el.style.width) > 500 && parseFloat(el.style.height) > 150
+      );
+      if (cards.length) {
+        ambientItems.push(
+          gsap.to(cards, {
+            y: -3,
+            duration: 3.0,
+            stagger: { each: 1.2, repeat: -1, yoyo: true },
+            ease: 'sine.inOut'
+          })
+        );
+      }
+      return;
+    }
+
+    // 10. DIFERENCIACIÓN: oleada en tarjetas 01–03 + latido suave en el "0"
+    if (slideIndex === 9) {
+      const cards = Array.from(slideEl.querySelectorAll('.sh-rect[data-role="content"]')).filter(
+        (el) => parseFloat(el.style.width) > 300 && parseFloat(el.style.height) > 240
+      );
+      if (cards.length) {
+        ambientItems.push(
+          gsap.to(cards, {
+            y: -3,
+            duration: 2.7,
+            stagger: { each: 0.85, repeat: -1, yoyo: true },
+            ease: 'sine.inOut'
+          })
+        );
+      }
+      const zeroBox = Array.from(slideEl.querySelectorAll('.sh-rect[data-role="content"]')).find(
+        (el) => el.innerText.trim() === '0'
+      );
+      if (zeroBox) {
+        ambientItems.push(
+          gsap.to(zeroBox, {
+            scale: 1.07,
+            duration: 2.6,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut'
+          })
+        );
+      }
+      return;
+    }
+
+    // 11. FACTIBILIDAD Y RESPONSABILIDAD: respiración serena en Privacidad, Docencia, Validación
+    if (slideIndex === 10) {
+      const cards = Array.from(slideEl.querySelectorAll('.sh-rect[data-role="content"]')).filter(
+        (el) => parseFloat(el.style.width) > 300 && parseFloat(el.style.height) > 280
+      );
+      if (cards.length) {
+        ambientItems.push(
+          gsap.to(cards, {
+            y: -3,
+            duration: 2.9,
+            stagger: { each: 0.95, repeat: -1, yoyo: true },
+            ease: 'sine.inOut'
+          })
+        );
+      }
+      return;
+    }
+
+    // 12. CIERRE: respiración luminosa muy sutil en el mensaje naranja y línea divisoria
+    if (slideIndex === 11) {
+      const orangeHeadline = Array.from(slideEl.querySelectorAll('.sh-rect[data-role="content"]')).find(
+        (el) => el.innerText.includes('Es una meta común')
+      );
+      if (orangeHeadline) {
+        ambientItems.push(
+          gsap.to(orangeHeadline, {
+            opacity: 0.86,
+            duration: 3.2,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut'
+          })
+        );
+      }
+      const divider = slideEl.querySelector('svg .anim-line[data-role="content"]');
+      if (divider) {
+        ambientItems.push(
+          gsap.to(divider, {
+            opacity: 0.5,
+            duration: 3.6,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut'
+          })
+        );
+      }
+    }
+  }
+
+  /* ----------------------------------------------------------------------
+     Animación de entrada GSAP 3 por diapositiva
      ---------------------------------------------------------------------- */
   function prepareSvgLines(slideEl) {
     const lines = slideEl.querySelectorAll('svg .anim-line[data-role="content"]');
@@ -49,7 +408,8 @@
     return lines;
   }
 
-  function animateSlide(slideEl) {
+  function animateSlide(slideIndex, slideEl) {
+    stopAmbient();
     if (!window.gsap) return;
 
     if (activeTl) {
@@ -74,10 +434,12 @@
       return;
     }
 
-    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    const tl = gsap.timeline({
+      defaults: { ease: 'power3.out' },
+      onComplete: () => startAmbient(slideIndex, slideEl)
+    });
     activeTl = tl;
 
-    // 1. Barra lateral naranja
     if (accentBar) {
       tl.fromTo(
         accentBar,
@@ -87,7 +449,6 @@
       );
     }
 
-    // 2. Encabezado y pie de página
     if (chromeTop.length) {
       tl.fromTo(chromeTop, { y: -8, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.3, stagger: 0.04 }, 0.04);
     }
@@ -95,7 +456,6 @@
       tl.fromTo(chromeFoot, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 0.08);
     }
 
-    // 3. Título y subtítulo
     if (title.length) {
       tl.fromTo(title, { y: 18, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45 }, 0.08);
     }
@@ -103,7 +463,6 @@
       tl.fromTo(subtitle, { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.4 }, 0.16);
     }
 
-    // 4. Bloques de contenido (tarjetas, textos, barras)
     if (contentBoxes.length) {
       tl.fromTo(
         contentBoxes,
@@ -113,7 +472,6 @@
       );
     }
 
-    // 5. Nodos circulares
     if (ellipses.length) {
       tl.fromTo(
         ellipses,
@@ -123,7 +481,6 @@
       );
     }
 
-    // 6. Líneas y flechas conectoras SVG
     if (contentLines.length) {
       tl.fromTo(
         contentLines,
@@ -133,7 +490,6 @@
       );
     }
 
-    // 7. Contadores numéricos (78 en lámina 02, ≈15 en lámina 09)
     counters.forEach((el) => {
       const target = Number(el.dataset.to) || 0;
       const prefix = el.dataset.prefix || '';
@@ -153,7 +509,6 @@
       );
     });
 
-    // 8. Nota de referencia inferior
     if (footnote.length) {
       tl.fromTo(footnote, { y: 8, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.35 }, 0.38);
     }
@@ -179,7 +534,7 @@
     current = next;
     slides[current].classList.add('is-active');
     updateHUD();
-    animateSlide(slides[current]);
+    animateSlide(current, slides[current]);
   }
 
   function nextSlide() { goTo(current + 1); }
@@ -230,6 +585,7 @@
      ---------------------------------------------------------------------- */
   function prepareForPrint() {
     closeOverview();
+    stopAmbient();
     if (activeTl) {
       activeTl.kill();
       activeTl = null;
@@ -254,7 +610,6 @@
 
   window.addEventListener('beforeprint', prepareForPrint);
 
-  // Botones HUD
   document.getElementById('btn-prev').addEventListener('click', prevSlide);
   document.getElementById('btn-next').addEventListener('click', nextSlide);
   document.getElementById('btn-overview').addEventListener('click', toggleOverview);
@@ -265,7 +620,6 @@
     setTimeout(() => window.print(), 60);
   });
 
-  // Teclado
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       closeOverview();
@@ -298,7 +652,6 @@
     }
   });
 
-  // Gestos táctiles
   let touchX = null;
   document.addEventListener('touchstart', (e) => {
     if (e.touches && e.touches.length === 1) touchX = e.touches[0].clientX;
@@ -313,7 +666,6 @@
     touchX = null;
   }, { passive: true });
 
-  // Inicio
   updateHUD();
-  animateSlide(slides[0]);
+  animateSlide(0, slides[0]);
 })();
